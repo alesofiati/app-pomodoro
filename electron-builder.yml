@@ -7,9 +7,23 @@ directories:
   buildResources: build
   output: release/${version}
 
+# Só o build e o binário do SQLite do próprio sistema. Cada sistema repete a
+# lista inteira: um "files" por sistema só com exclusões inclui o projeto todo.
 files:
   - out/**
   - package.json
+  - '!node_modules/better-sqlite3/{deps,src,build}/**'
+  - '!node_modules/better-sqlite3/prebuilds/{darwin,linuxmusl}-*'
+  - '!node_modules/better-sqlite3/prebuilds/*-arm64.node'
+  - '!node_modules/node-addon-api/**'
+  - '!**/*.{md,map,ts}'
+
+# Traduções do Chromium: só as que o app usa (~7 MB a menos).
+electronLanguages:
+  - pt-BR
+  - en-US
+
+compression: maximum
 
 # Binário nativo do SQLite não pode ficar dentro do asar.
 asarUnpack:
@@ -17,7 +31,13 @@ asarUnpack:
 
 win:
   files:
-    - '!node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*'
+    - out/**
+    - package.json
+    - '!node_modules/better-sqlite3/{deps,src,build}/**'
+    - '!node_modules/better-sqlite3/prebuilds/{darwin,linuxmusl,linux}-*'
+    - '!node_modules/better-sqlite3/prebuilds/win32-arm64.node'
+    - '!node_modules/node-addon-api/**'
+    - '!**/*.{md,map,ts}'
   target:
     - nsis
     - portable
@@ -33,7 +53,13 @@ portable:
 
 linux:
   files:
-    - '!node_modules/better-sqlite3/prebuilds/{darwin,win32,linuxmusl}-*'
+    - out/**
+    - package.json
+    - '!node_modules/better-sqlite3/{deps,src,build}/**'
+    - '!node_modules/better-sqlite3/prebuilds/{darwin,linuxmusl,win32}-*'
+    - '!node_modules/better-sqlite3/prebuilds/linux-arm64.node'
+    - '!node_modules/node-addon-api/**'
+    - '!**/*.{md,map,ts}'
   target:
     - deb
     - AppImage

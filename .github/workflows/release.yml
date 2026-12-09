@@ -62,16 +62,19 @@ jobs:
           git push origin "$TAG"
 
   build:
+    name: build (${{ matrix.name }})
     needs: tag
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - name: Windows
+            os: windows-latest
             dist: dist:win
             files: |
               release/*/*.exe
-          - os: ubuntu-latest
+          - name: Linux
+            os: ubuntu-latest
             dist: dist:linux
             files: |
               release/*/*.deb
@@ -102,11 +105,26 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:e2e:packaged
 
+      # Texto do release: a seção da versão no CHANGELOG.md, sem o título.
+      - name: Notas do release
+        shell: bash
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
+
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.tag.outputs.tag }}
           name: ${{ needs.tag.outputs.tag }}
           draft: true
+          body_path: release-notes.md
           files: ${{ matrix.files }}
 
       - uses: actions/upload-artifact@v7

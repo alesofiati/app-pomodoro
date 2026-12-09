@@ -14,3 +14,4 @@ playwright-report/
 *.db-wal
 *.db-shm
 *.tsbuildinfo
+release-notes.md

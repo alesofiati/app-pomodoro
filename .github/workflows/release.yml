@@ -1,14 +1,68 @@
 name: release
 
+# Disparo manual (Actions → release → Run workflow, na main): cria a tag
+# v<versão do package.json> e gera os instaladores num rascunho de release.
+# Uma tag v* enviada à mão também dispara, sem criar tag nova.
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Conferir versão, branch e CHANGELOG
+        id: version
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Rode o release a partir da main (atual: $GITHUB_REF_NAME)."
+              exit 1
+            fi
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "::error::A tag $tag já existe. Atualize a versão no package.json."
+              exit 1
+            fi
+          elif [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão do package.json ($tag)."
+            exit 1
+          fi
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md não tem a seção [$version]."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Criar a tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
+
   build:
+    needs: tag
     strategy:
       fail-fast: false
       matrix:
@@ -24,9 +78,11 @@ jobs:
               release/*/*.AppImage
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tag.outputs.tag }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -46,7 +102,15 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:e2e:packaged
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ needs.tag.outputs.tag }}
+          name: ${{ needs.tag.outputs.tag }}
           draft: true
           files: ${{ matrix.files }}
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-${{ matrix.os }}
+          path: test-results/

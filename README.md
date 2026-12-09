@@ -35,10 +35,12 @@ sudo apt install libnss3 libnspr4 libasound2t64 libgtk-3-0 libgbm1 libxss1 libno
 
 ## Release
 
-1. Atualize a versão no `package.json` e o `CHANGELOG.md`.
-2. Crie e envie a tag: `git tag v0.1.0 && git push origin v0.1.0`.
-3. O workflow `release.yml` gera os quatro instaladores, testa o app empacotado e anexa
-   tudo a um rascunho de release no GitHub.
+1. Atualize a versão no `package.json` e a seção correspondente no `CHANGELOG.md`, e
+   envie para a `main`.
+2. No GitHub, abra **Actions → release → Run workflow** na `main` (ou rode
+   `gh workflow run release.yml --ref main`).
+3. O workflow confere versão e CHANGELOG, cria a tag `v<versão>`, gera os quatro
+   instaladores, testa o app empacotado e anexa tudo a um rascunho de release.
 4. Instale os pacotes e siga a [lista de verificação manual](docs/checklist-release.md)
    antes de publicar o rascunho.
 

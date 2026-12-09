@@ -21,7 +21,6 @@ export const ptBR = {
     badge: 'Modo badge',
     stats: 'Estatísticas',
     settings: 'Configurações',
-    soon: 'Em breve',
   },
   today: {
     label: 'Hoje',
@@ -63,6 +62,22 @@ export const ptBR = {
     weekdays: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
     chartLabel: (parts: string[]) => `Pomodoros por dia nesta semana: ${parts.join(', ')}`,
     bar: (day: string, n: number) => `${day}: ${n}`,
+  },
+  badge: {
+    title: 'Pomodoro (badge)',
+    paused: 'Pausado',
+    almostThere: 'Quase lá',
+    pause: 'Pausar',
+    resume: 'Continuar',
+    start: 'Iniciar',
+    skip: 'Pular etapa',
+    open: 'Abrir janela completa',
+    drag: 'Arrastar badge',
+  },
+  tray: {
+    show: 'Mostrar',
+    skip: 'Pular etapa',
+    quit: 'Sair',
   },
   notification: {
     title: 'Pomodoro',

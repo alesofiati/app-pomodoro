@@ -4,7 +4,12 @@ export const APP_NAME = 'Pomodoro'
 export const DB_FILE_NAME = 'pomodoro.db'
 
 export const MAIN_WINDOW = { width: 380, height: 640 } as const
-export const BADGE_WINDOW = { width: 200, height: 52 } as const
+/** Pílula do badge: 200×52 recolhida, ~330 de largura com os controles. */
+export const BADGE_WINDOW = { width: 200, height: 52, expandedWidth: 332 } as const
+/** Margem transparente em volta da pílula, para a borda acesa do último minuto. */
+export const BADGE_MARGIN = 6
+/** Nos últimos segundos, o badge acende a borda. */
+export const LAST_MINUTE_SEC = 60
 
 export const TIMER_MODES = ['focus', 'short', 'long'] as const
 export type TimerMode = (typeof TIMER_MODES)[number]

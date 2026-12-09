@@ -41,12 +41,10 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
           <span className={styles.brandName}>{t.appName}</span>
         </div>
         <nav className={styles.actions}>
-          {/* O modo badge chega na Fase 3. */}
           <button
             className={styles.iconButton}
             aria-label={t.header.badge}
-            title={t.header.soon}
-            disabled
+            onClick={() => window.pomodoro.window.setBadge(true)}
           >
             <BadgeIcon />
           </button>

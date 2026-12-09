@@ -12,6 +12,10 @@
   stroke: var(--color-ring-track);
 }
 
+.trackCompact {
+  stroke: var(--color-badge-ring-track);
+}
+
 .arc {
   fill: none;
   stroke-linecap: round;

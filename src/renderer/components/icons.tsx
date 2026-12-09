@@ -71,3 +71,40 @@ export const BackIcon = () => (
     <path d="M12.5 4l-6 6 6 6" />
   </svg>
 )
+
+export const DragHandleIcon = () => (
+  <svg {...base(20)} fill="currentColor">
+    <circle cx="7" cy="5" r="1.5" />
+    <circle cx="13" cy="5" r="1.5" />
+    <circle cx="7" cy="10" r="1.5" />
+    <circle cx="13" cy="10" r="1.5" />
+    <circle cx="7" cy="15" r="1.5" />
+    <circle cx="13" cy="15" r="1.5" />
+  </svg>
+)
+
+export const SmallPauseIcon = () => (
+  <svg {...base(16)} fill="currentColor">
+    <rect x="3" y="2" width="3.5" height="12" rx="1" />
+    <rect x="9.5" y="2" width="3.5" height="12" rx="1" />
+  </svg>
+)
+
+export const SmallPlayIcon = () => (
+  <svg {...base(16)} fill="currentColor">
+    <path d="M4 2v12l10-6z" />
+  </svg>
+)
+
+export const SmallSkipIcon = () => (
+  <svg {...base(16)} {...stroke}>
+    <path d="M3 3l7 5-7 5z" />
+    <path d="M13 3v10" />
+  </svg>
+)
+
+export const ExpandIcon = () => (
+  <svg {...base(16)} {...stroke}>
+    <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" />
+  </svg>
+)

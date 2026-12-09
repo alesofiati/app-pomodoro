@@ -81,3 +81,15 @@ describe('sessions repo', () => {
     expect(createSessionsRepo(db).day('2020-01-01')).toEqual({ pomodoros: 0, focusSec: 0 })
   })
 })
+
+describe('window_state repo', () => {
+  it('guarda e devolve a posição do badge', async () => {
+    const { createWindowStateRepo } = await import('../../src/main/db/window-state-repo')
+    const repo = createWindowStateRepo(db)
+    expect(repo.get('badge')).toBeNull()
+    repo.set('badge', { x: 10.4, y: 20 })
+    repo.set('badge', { x: 30, y: 40 })
+    expect(repo.get('badge')).toEqual({ x: 30, y: 40 })
+    expect(repo.get('main')).toBeNull()
+  })
+})

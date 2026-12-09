@@ -23,6 +23,10 @@ export const IpcChannel = {
   SettingsGet: 'settings:get',
   /** tela → principal: grava parte das configurações (validado no principal). */
   SettingsSet: 'settings:set',
+  /** tela → principal: abrir ou fechar o modo badge. */
+  WindowBadge: 'window:badge',
+  /** badge → principal: expandir ou recolher a pílula. */
+  WindowBadgeHover: 'window:badge-hover',
 } as const
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -67,6 +71,12 @@ export interface PomodoroApi {
   }
   stats: {
     get(): Promise<StatsSummary>
+  }
+  window: {
+    /** Abre o badge (e tira a janela principal da frente) ou fecha e volta à principal. */
+    setBadge(open: boolean): void
+    /** O mouse entrou ou saiu da pílula. */
+    badgeHover(expanded: boolean): void
   }
   settings: {
     get(): Promise<Settings>

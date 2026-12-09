@@ -1,0 +1,104 @@
+/* A janela tem 6 px de margem transparente em volta da pílula (BADGE_MARGIN). */
+.transparentBody {
+  background: transparent !important;
+}
+
+.pill {
+  position: fixed;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-badge);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.handle {
+  display: flex;
+  flex: none;
+  color: var(--color-badge-handle);
+  cursor: grab;
+  -webkit-app-region: drag;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.1;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.time {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 11px;
+  color: var(--tone);
+}
+
+/* Controles só aparecem com a janela expandida (mouse em cima). */
+.controls {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  border-left: 1px solid var(--color-control-border);
+}
+
+.pill:hover .controls {
+  display: flex;
+}
+
+.control {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.control:hover {
+  background: var(--color-control);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: -2px;
+}
+
+/* Pausado pelo usuário: borda tracejada, tudo cinza. */
+.paused {
+  border: 1px dashed var(--color-badge-handle);
+}
+
+.paused .time {
+  color: var(--color-header-icon);
+}
+
+.paused .label {
+  color: var(--color-text-secondary);
+}
+
+/* Último minuto: borda acesa. */
+.lastMinute {
+  border: 1.5px solid var(--tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent);
+}

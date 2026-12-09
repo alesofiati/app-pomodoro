@@ -192,6 +192,20 @@ export function reduce(
   }
 }
 
+/**
+ * Aplica configurações novas. Uma etapa que ainda não rodou passa a usar os
+ * novos tempos na hora; uma etapa em andamento só no próximo modo.
+ */
+export function applySettings(state: TimerState, settings: TimerSettings): TimerState {
+  if (state.startedAt === null) {
+    return prepare(state.mode, settings, state.cycle, state.cycleFocusDone)
+  }
+  if (state.cycle > settings.longBreakEvery) {
+    return { ...state, cycle: settings.longBreakEvery }
+  }
+  return state
+}
+
 /** Atualiza `remainingMs` de uma etapa rodando para o instante `now`. */
 function settle(state: TimerState, now: number): TimerState {
   if (state.status !== 'running' || state.endAt === null) return state

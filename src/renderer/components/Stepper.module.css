@@ -1,0 +1,57 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.label {
+  font-size: 14px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-stepper);
+  color: var(--color-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Área de clique de 40 px sem mudar o desenho de 32 px. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.value {
+  min-width: 62px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

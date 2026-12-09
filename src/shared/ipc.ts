@@ -4,6 +4,7 @@
  * como função nomeada e validado no principal.
  */
 import { TIMER_MODES, type TimerMode } from './constants'
+import type { Settings } from './settings'
 import type { TimerCommand, TimerSnapshot } from './timer'
 
 export const IpcChannel = {
@@ -18,6 +19,10 @@ export const IpcChannel = {
   TimerStageEnded: 'timer:stage-ended',
   /** tela → principal: resumo de estatísticas. */
   StatsGet: 'stats:get',
+  /** tela → principal: configurações completas. */
+  SettingsGet: 'settings:get',
+  /** tela → principal: grava parte das configurações (validado no principal). */
+  SettingsSet: 'settings:set',
 } as const
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -39,6 +44,15 @@ export interface StageEndedEvent {
 
 export interface StatsSummary {
   today: { pomodoros: number; focusSec: number }
+  /** Dias seguidos com pelo menos um pomodoro concluído. */
+  streakDays: number
+  week: {
+    /** Segunda a domingo da semana atual. */
+    days: { date: string; pomodoros: number }[]
+    total: number
+    /** Posição de hoje em `days` (0 = segunda). */
+    todayIndex: number
+  }
 }
 
 /** API exposta às telas em `window.pomodoro`. */
@@ -53,6 +67,11 @@ export interface PomodoroApi {
   }
   stats: {
     get(): Promise<StatsSummary>
+  }
+  settings: {
+    get(): Promise<Settings>
+    /** Grava as chaves enviadas e devolve as configurações resultantes. */
+    set(patch: Partial<Settings>): Promise<Settings>
   }
 }
 

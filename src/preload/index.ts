@@ -19,6 +19,10 @@ const api: PomodoroApi = {
   stats: {
     get: () => ipcRenderer.invoke(IpcChannel.StatsGet),
   },
+  settings: {
+    get: () => ipcRenderer.invoke(IpcChannel.SettingsGet),
+    set: (patch) => ipcRenderer.invoke(IpcChannel.SettingsSet, patch),
+  },
 }
 
 contextBridge.exposeInMainWorld('pomodoro', api)

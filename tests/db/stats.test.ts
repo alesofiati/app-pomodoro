@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type Database from 'better-sqlite3'
+import { openDatabase } from '../../src/main/db/connection'
+import { createSessionsRepo } from '../../src/main/db/sessions-repo'
+import { buildStats } from '../../src/main/stats'
+
+let db: Database.Database
+
+beforeEach(() => {
+  db = openDatabase(':memory:')
+})
+
+afterEach(() => {
+  db.close()
+})
+
+/** Insere direto com local_date fixa, como se gravada naquele dia. */
+function seed(rows: [date: string, mode: string, status: string, sec: number][]) {
+  const insert = db.prepare(
+    `INSERT INTO sessions (mode, planned_sec, actual_sec, status, started_at, ended_at, local_date)
+     VALUES (?, ?, ?, ?, '2026-01-01T00:00:00.000Z', '2026-01-01T00:25:00.000Z', ?)`,
+  )
+  for (const [date, mode, status, sec] of rows) insert.run(mode, sec, sec, status, date)
+}
+
+describe('estatísticas', () => {
+  // Hoje: quarta, 2026-12-09. Semana: 07 a 13.
+  const today = '2026-12-09'
+
+  beforeEach(() => {
+    seed([
+      ['2026-12-04', 'focus', 'completed', 1500], // sexta passada, quebra antes do sábado
+      ['2026-12-06', 'focus', 'completed', 1500], // domingo passado
+      ['2026-12-07', 'focus', 'completed', 1500],
+      ['2026-12-07', 'focus', 'completed', 1500],
+      ['2026-12-07', 'focus', 'skipped', 600],
+      ['2026-12-08', 'focus', 'completed', 1500],
+      ['2026-12-08', 'short', 'completed', 300],
+      ['2026-12-09', 'focus', 'completed', 1500],
+      ['2026-12-09', 'focus', 'completed', 3000],
+      ['2026-12-09', 'focus', 'completed', 1200],
+      ['2026-12-09', 'focus', 'reset', 400],
+    ])
+  })
+
+  it('bate com as linhas da tabela sessions', () => {
+    const stats = buildStats(createSessionsRepo(db), today)
+    expect(stats.today).toEqual({ pomodoros: 3, focusSec: 5700 })
+    expect(stats.streakDays).toBe(4) // 06, 07, 08, 09
+    expect(stats.week.days.map((d) => d.pomodoros)).toEqual([2, 1, 3, 0, 0, 0, 0])
+    expect(stats.week.total).toBe(6)
+    expect(stats.week.todayIndex).toBe(2)
+    expect(stats.week.days[0]?.date).toBe('2026-12-07')
+  })
+
+  it('a semana não inclui o domingo anterior', () => {
+    const repo = createSessionsRepo(db)
+    expect(repo.perDay('2026-12-07', '2026-12-13').has('2026-12-06')).toBe(false)
+  })
+
+  it('activeDays ignora datas futuras e vem em ordem decrescente', () => {
+    seed([['2026-12-20', 'focus', 'completed', 1500]])
+    expect(createSessionsRepo(db).activeDays(today).slice(0, 3)).toEqual([
+      '2026-12-09',
+      '2026-12-08',
+      '2026-12-07',
+    ])
+  })
+
+  it('banco vazio dá zeros', () => {
+    db.exec('DELETE FROM sessions')
+    const stats = buildStats(createSessionsRepo(db), today)
+    expect(stats).toMatchObject({ streakDays: 0, week: { total: 0 }, today: { pomodoros: 0 } })
+  })
+})

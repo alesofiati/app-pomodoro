@@ -13,14 +13,20 @@ import {
 } from '../components/icons'
 import { ProgressRing } from '../components/ProgressRing'
 import { useTimerShortcuts } from '../hooks/useTimerShortcuts'
-import { useTodayStats } from '../hooks/useTodayStats'
+import { useStats } from '../hooks/useStats'
+import type { Screen } from '../App'
 import styles from './TimerScreen.module.css'
 
 const accentOf = (mode: TimerMode) =>
   mode === 'focus' ? 'var(--color-focus)' : 'var(--color-break)'
 
-export function TimerScreen({ state }: { state: TimerSnapshot }) {
-  const today = useTodayStats()
+interface TimerScreenProps {
+  state: TimerSnapshot
+  onNavigate: (screen: Screen) => void
+}
+
+export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
+  const today = useStats()?.today ?? { pomodoros: 0, focusSec: 0 }
   useTimerShortcuts(state)
 
   const { command } = window.pomodoro.timer
@@ -35,7 +41,7 @@ export function TimerScreen({ state }: { state: TimerSnapshot }) {
           <span className={styles.brandName}>{t.appName}</span>
         </div>
         <nav className={styles.actions}>
-          {/* Badge chega na Fase 3; estatísticas e configurações na Fase 2. */}
+          {/* O modo badge chega na Fase 3. */}
           <button
             className={styles.iconButton}
             aria-label={t.header.badge}
@@ -47,16 +53,14 @@ export function TimerScreen({ state }: { state: TimerSnapshot }) {
           <button
             className={styles.iconButton}
             aria-label={t.header.stats}
-            title={t.header.soon}
-            disabled
+            onClick={() => onNavigate('stats')}
           >
             <StatsIcon />
           </button>
           <button
             className={styles.iconButton}
             aria-label={t.header.settings}
-            title={t.header.soon}
-            disabled
+            onClick={() => onNavigate('settings')}
           >
             <SettingsIcon />
           </button>

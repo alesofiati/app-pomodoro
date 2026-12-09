@@ -18,8 +18,15 @@
   --color-ring-track: #24262e;
   --color-header-icon: #a9adb8;
   --color-header-icon-hover: #ffffff;
+  --color-stepper: #262830;
+  --color-text-muted: #c9ccd4;
+
+  /* Gráfico da semana */
+  --color-bar: #3a3c46;
+  --color-bar-empty: #2a2c34;
 
   --radius-card: 12px;
+  --radius-panel: 14px;
   --radius-badge: 26px;
   --radius-primary-button: 30px;
 

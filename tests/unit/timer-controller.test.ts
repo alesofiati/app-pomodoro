@@ -76,3 +76,18 @@ describe('TimerController', () => {
     expect(timer.snapshot()).toMatchObject({ status: 'paused', remainingSec: 1495 })
   })
 })
+
+describe('TimerController.settingsChanged', () => {
+  it('etapa parada mostra o novo tempo na hora', () => {
+    let current = settings
+    const changes: TimerSnapshot[] = []
+    const timer = new TimerController({
+      settings: () => current,
+      onChange: (s) => changes.push(s),
+      onStageEnded: () => undefined,
+    })
+    current = { ...settings, focusMin: 50 }
+    timer.settingsChanged()
+    expect(changes.at(-1)).toMatchObject({ remainingSec: 3000, totalSec: 3000 })
+  })
+})

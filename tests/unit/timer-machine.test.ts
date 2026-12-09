@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applySettings,
   initialState,
   prepare,
   reduce,
@@ -232,5 +233,34 @@ describe('trocar de aba', () => {
     ])
     expect(ended).toEqual([])
     expect(state).toMatchObject({ mode: 'short', status: 'ready' })
+  })
+})
+
+describe('mudança de configurações', () => {
+  it('etapa que ainda não rodou já usa os novos tempos', () => {
+    const s = applySettings(initialState(settings), { ...settings, focusMin: 50 })
+    expect(s).toMatchObject({ status: 'ready', totalMs: 50 * MIN, remainingMs: 50 * MIN })
+  })
+
+  it('etapa em andamento mantém o tempo; o próximo modo usa o novo', () => {
+    const changed = { ...settings, focusMin: 50, shortBreakMin: 10 }
+    const running = reduce(initialState(settings), { type: 'start' }, settings, T0).state
+    const s = applySettings(running, changed)
+    expect(s).toBe(running)
+    const next = reduce(s, { type: 'tick' }, changed, T0 + 25 * MIN).state
+    expect(next).toMatchObject({ mode: 'short', remainingMs: 10 * MIN })
+  })
+
+  it('pausada também mantém o tempo', () => {
+    const paused = play(initialState(settings), [
+      [T0, { type: 'start' }],
+      [T0 + MIN, { type: 'pause' }],
+    ]).state
+    expect(applySettings(paused, { ...settings, focusMin: 50 }).remainingMs).toBe(24 * MIN)
+  })
+
+  it('diminuir "pausa longa a cada" abaixo do ciclo atual prende o ciclo', () => {
+    const s = prepare('focus', settings, 4)
+    expect(applySettings(s, { ...settings, longBreakEvery: 2 }).cycle).toBe(2)
   })
 })

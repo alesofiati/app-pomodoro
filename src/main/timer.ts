@@ -1,4 +1,5 @@
 import {
+  applySettings,
   initialState,
   reduce,
   sameSnapshot,
@@ -43,6 +44,12 @@ export class TimerController {
 
   command(cmd: TimerCommand): void {
     this.dispatch(cmd)
+  }
+
+  /** Configurações mudaram: etapa parada usa os novos tempos já; em andamento, no próximo modo. */
+  settingsChanged(): void {
+    this.state = applySettings(this.state, this.deps.settings())
+    this.dispatch({ type: 'tick' })
   }
 
   /** Recalcula a partir do relógio. Também usado ao acordar da suspensão. */

@@ -1,0 +1,53 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  cursor: pointer;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.label {
+  font-size: 14px;
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--color-control-border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition: transform 0.2s;
+}
+
+.switch:checked {
+  background: var(--color-focus);
+}
+
+.switch:checked::after {
+  transform: translateX(18px);
+  background: var(--color-bg);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

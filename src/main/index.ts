@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import type Database from 'better-sqlite3'
+import type { Settings } from '@shared/settings'
 import { APP_ID, APP_NAME, DB_FILE_NAME, MAIN_WINDOW } from '@shared/constants'
 import { localDate } from '@shared/format'
 import {
@@ -14,6 +15,7 @@ import { openDatabase } from './db/connection'
 import { createSessionsRepo, type SessionsRepo } from './db/sessions-repo'
 import { createSettingsRepo } from './db/settings-repo'
 import { notifyStageEnded } from './notify'
+import { buildStats } from './stats'
 import { TimerController } from './timer'
 import { createSecureWindow, loadRenderer } from './windows'
 
@@ -41,8 +43,8 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     db = openDatabase(join(app.getPath('userData'), DB_FILE_NAME))
     const sessionsRepo = createSessionsRepo(db)
-    // A tela de configurações (Fase 2) vai atualizar este valor.
-    const settings = createSettingsRepo(db).get()
+    const settingsRepo = createSettingsRepo(db)
+    let settings = settingsRepo.get()
 
     timer = new TimerController({
       settings: () => settings,
@@ -66,7 +68,17 @@ if (!app.requestSingleInstanceLock()) {
     powerMonitor.on('resume', () => timer?.tick())
 
     registerIpc(sessionsRepo)
-    mainWindow = createMainWindow()
+
+    ipcMain.handle(IpcChannel.SettingsGet, (): Settings => settings)
+    ipcMain.handle(IpcChannel.SettingsSet, (_event, patch: unknown): Settings => {
+      // settingsRepo.set valida tipos e limites e ignora o resto.
+      settings = settingsRepo.set(patch)
+      timer?.settingsChanged()
+      mainWindow?.setAlwaysOnTop(settings.alwaysOnTop)
+      return settings
+    })
+
+    mainWindow = createMainWindow(settings)
   })
 
   app.on('window-all-closed', () => app.quit())
@@ -84,7 +96,7 @@ function broadcast(channel: string, payload: unknown): void {
   }
 }
 
-function createMainWindow(): BrowserWindow {
+function createMainWindow(settings: Settings): BrowserWindow {
   const win = createSecureWindow({
     width: MAIN_WINDOW.width,
     height: MAIN_WINDOW.height,
@@ -96,6 +108,7 @@ function createMainWindow(): BrowserWindow {
     title: APP_NAME,
     backgroundColor: '#16171C',
     autoHideMenuBar: true,
+    alwaysOnTop: settings.alwaysOnTop,
     webPreferences: {
       // O som do fim de etapa toca sem clique, mesmo com a janela escondida.
       autoplayPolicy: 'no-user-gesture-required',
@@ -123,6 +136,6 @@ function registerIpc(sessionsRepo: SessionsRepo): void {
   ipcMain.handle(IpcChannel.TimerGet, () => timer?.snapshot())
 
   ipcMain.handle(IpcChannel.StatsGet, (): StatsSummary => {
-    return { today: sessionsRepo.day(localDate(Date.now())) }
+    return buildStats(sessionsRepo, localDate(Date.now()))
   })
 }

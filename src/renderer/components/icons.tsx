@@ -65,3 +65,9 @@ export const PauseIcon = () => (
     <rect x="11" y="2" width="4" height="14" rx="1.2" />
   </svg>
 )
+
+export const BackIcon = () => (
+  <svg {...base(20)} {...stroke}>
+    <path d="M12.5 4l-6 6 6 6" />
+  </svg>
+)

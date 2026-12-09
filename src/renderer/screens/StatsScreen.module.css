@@ -1,0 +1,136 @@
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Cartão do dia */
+.todayCard {
+  margin-top: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.todayMain,
+.todayFocus {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.todayFocus {
+  align-items: flex-end;
+}
+
+.todayFocus .label {
+  font-size: 13px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.todayCount {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 1.05;
+  color: var(--color-focus);
+}
+
+.todayCaption {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.focusTime {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+}
+
+/* Sequência e semana */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.small {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.smallValue {
+  /* O canvas usa 20 px, mas "10 pomodoros" não cabe numa linha no cartão de 162 px. */
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Gráfico */
+.chartCard {
+  margin-top: 12px;
+  padding: 16px 16px 12px;
+}
+
+.chartTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.bars,
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bars {
+  height: 150px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.bar {
+  border-radius: 6px;
+  background: var(--color-bar);
+  transition: height 0.3s;
+}
+
+.barToday {
+  background: var(--color-focus);
+}
+
+.barEmpty {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-bar-empty);
+}
+
+.weekdays {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.weekdayToday {
+  color: var(--color-focus);
+  font-weight: 600;
+}

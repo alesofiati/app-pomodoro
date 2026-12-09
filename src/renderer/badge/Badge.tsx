@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 import { badgeView } from '@shared/badge'
 import { formatClock } from '@shared/format'
 import { t } from '@shared/i18n/pt-BR'
@@ -25,6 +25,24 @@ export function Badge({ state }: { state: TimerSnapshot }) {
   const { command } = window.pomodoro.timer
   const running = state.status === 'running'
 
+  // Arraste: a tela só avisa as fases; o principal lê o cursor do sistema.
+  const dragPointer = useRef<number | null>(null)
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    dragPointer.current = e.pointerId
+    window.pomodoro.window.badgeDrag({ phase: 'start' })
+  }
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (dragPointer.current === e.pointerId) window.pomodoro.window.badgeDrag({ phase: 'move' })
+  }
+  const endDrag = () => {
+    if (dragPointer.current === null) return
+    dragPointer.current = null
+    window.pomodoro.window.badgeDrag({ phase: 'end' })
+  }
+
   useEffect(() => {
     document.body.classList.add(styles.transparentBody ?? '')
     document.title = t.badge.title
@@ -42,6 +60,11 @@ export function Badge({ state }: { state: TimerSnapshot }) {
       style={{ ['--tone' as string]: TONE_COLOR[view.tone] }}
       onMouseEnter={() => window.pomodoro.window.badgeHover(true)}
       onMouseLeave={() => window.pomodoro.window.badgeHover(false)}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
       data-testid="badge"
     >
       <span className={styles.handle} title={t.badge.drag} aria-hidden="true">

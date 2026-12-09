@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseTimerCommand } from '@shared/ipc'
+import { parseBadgeDrag, parseTimerCommand } from '@shared/ipc'
 
 describe('parseTimerCommand', () => {
   it('aceita os comandos conhecidos', () => {
@@ -16,5 +16,15 @@ describe('parseTimerCommand', () => {
     expect(parseTimerCommand({ type: 'tick' })).toBeNull()
     expect(parseTimerCommand('start')).toBeNull()
     expect(parseTimerCommand(null)).toBeNull()
+  })
+})
+
+describe('parseBadgeDrag', () => {
+  it('aceita só as três fases', () => {
+    expect(parseBadgeDrag({ phase: 'start' })).toEqual({ phase: 'start' })
+    expect(parseBadgeDrag({ phase: 'move', dx: 5 })).toEqual({ phase: 'move' })
+    expect(parseBadgeDrag({ phase: 'end' })).toEqual({ phase: 'end' })
+    expect(parseBadgeDrag({ phase: 'fly' })).toBeNull()
+    expect(parseBadgeDrag(null)).toBeNull()
   })
 })

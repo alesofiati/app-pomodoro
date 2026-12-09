@@ -18,14 +18,19 @@
   background: var(--color-bg);
   color: var(--color-text);
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
 }
 
+.pill:active {
+  cursor: grabbing;
+}
+
+/* A pílula inteira arrasta (menos os botões); a alça é a pista visual. */
 .handle {
   display: flex;
   flex: none;
   color: var(--color-badge-handle);
-  cursor: grab;
-  -webkit-app-region: drag;
 }
 
 .text {

@@ -27,6 +27,8 @@ export const IpcChannel = {
   WindowBadge: 'window:badge',
   /** badge → principal: expandir ou recolher a pílula. */
   WindowBadgeHover: 'window:badge-hover',
+  /** badge → principal: arrastar a pílula (início, deslocamento, fim). */
+  WindowBadgeDrag: 'window:badge-drag',
 } as const
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -77,12 +79,28 @@ export interface PomodoroApi {
     setBadge(open: boolean): void
     /** O mouse entrou ou saiu da pílula. */
     badgeHover(expanded: boolean): void
+    /** Arraste do badge: início, cada movimento do ponteiro e fim. */
+    badgeDrag(event: BadgeDragEvent): void
   }
   settings: {
     get(): Promise<Settings>
     /** Grava as chaves enviadas e devolve as configurações resultantes. */
     set(patch: Partial<Settings>): Promise<Settings>
   }
+}
+
+/**
+ * Arraste do badge. A tela só avisa as fases; o principal lê a posição real do
+ * cursor no sistema, que não depende da janela que está se movendo.
+ */
+export type BadgeDragEvent = { phase: 'start' } | { phase: 'move' } | { phase: 'end' }
+
+/** Valida um evento de arraste vindo do badge. Devolve null se for inválido. */
+export function parseBadgeDrag(input: unknown): BadgeDragEvent | null {
+  if (typeof input !== 'object' || input === null) return null
+  const { phase } = input as { phase?: unknown }
+  if (phase === 'start' || phase === 'move' || phase === 'end') return { phase }
+  return null
 }
 
 const SIMPLE_COMMANDS = ['start', 'pause', 'reset', 'skip'] as const

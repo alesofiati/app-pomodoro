@@ -6,6 +6,7 @@ import { t } from '@shared/i18n/pt-BR'
 import { localDate } from '@shared/format'
 import {
   IpcChannel,
+  parseBadgeDrag,
   parseTimerCommand,
   type AppInfo,
   type StageEndedEvent,
@@ -127,6 +128,10 @@ function start(): void {
   })
   ipcMain.on(IpcChannel.WindowBadgeHover, (_event, expanded: unknown) => {
     if (typeof expanded === 'boolean') windows?.setBadgeExpanded(expanded)
+  })
+  ipcMain.on(IpcChannel.WindowBadgeDrag, (_event, input: unknown) => {
+    const drag = parseBadgeDrag(input)
+    if (drag) windows?.dragBadge(drag)
   })
 
   windows.createMain()

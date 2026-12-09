@@ -128,30 +128,21 @@ test('último minuto acende a borda e mostra "Quase lá"', async () => {
   }
 })
 
-test('posição do badge é salva e restaurada', async () => {
+test('posição salva do badge é restaurada ao abrir', async () => {
   const data = tempUserData()
-  let { app, win } = await launchApp(data.dir)
-  try {
-    await win.getByRole('button', btn('Modo badge')).click()
-    await badgeWindow(app)
-    await app.evaluate(({ BrowserWindow }) => {
-      const badge = BrowserWindow.getAllWindows().find((w) =>
-        w.webContents.getURL().endsWith('#badge'),
-      )
-      badge?.setPosition(300, 200)
-    })
-    // No X11 a mudança chega um pouco depois.
-    await expect.poll(async () => (await windowsInfo(app)).find((w) => w.badge)?.bounds.x).toBe(300)
-  } finally {
-    await app.close()
-  }
+  const first = await launchApp(data.dir)
+  await first.app.close()
+  const db = new Database(join(data.dir, 'pomodoro.db'))
+  db.prepare("INSERT INTO window_state (name, x, y) VALUES ('badge', 300, 200)").run()
+  db.close()
 
-  ;({ app, win } = await launchApp(data.dir))
+  const { app, win } = await launchApp(data.dir)
   try {
     await win.getByRole('button', btn('Modo badge')).click()
     await badgeWindow(app)
-    const bounds = (await windowsInfo(app)).find((w) => w.badge)?.bounds
-    expect(bounds).toMatchObject({ x: 300, y: 200 })
+    await expect
+      .poll(async () => (await windowsInfo(app)).find((w) => w.badge)?.bounds)
+      .toMatchObject({ x: 300, y: 200 })
   } finally {
     await app.close()
     data.cleanup()
@@ -162,6 +153,8 @@ test('fechar para a bandeja esconde a janela em vez de encerrar', async () => {
   const data = tempUserData()
   const { app } = await launchApp(data.dir)
   try {
+    // Espera a janela aparecer de fato (no X11 o show é assíncrono) antes de fechar.
+    await expect.poll(async () => (await windowsInfo(app))[0]?.visible).toBe(true)
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close())
     await expect.poll(async () => (await windowsInfo(app))[0]?.visible).toBe(false)
     expect(await windowsInfo(app)).toHaveLength(1)
@@ -169,4 +162,64 @@ test('fechar para a bandeja esconde a janela em vez de encerrar', async () => {
     await app.close()
     data.cleanup()
   }
+})
+
+test('arrastar a pílula move a janela e a posição fica salva', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  const badgeBounds = async () => (await windowsInfo(app)).find((w) => w.badge)?.bounds
+  let anchor = { x: 0, y: 0 }
+  try {
+    await win.getByRole('button', btn('Modo badge')).click()
+    const badge = await badgeWindow(app)
+    // Espera o X11 posicionar a janela antes de ler a posição inicial.
+    await expect.poll(async () => (await badgeBounds())?.x ?? -1).toBeGreaterThanOrEqual(0)
+    const collapsed = await badgeBounds()
+    if (!collapsed) throw new Error('badge sem janela')
+
+    // Como uma pessoa: o mouse chega à pílula, ela expande, e só então arrasta.
+    const box = await badge.getByTestId('badge-clock').boundingBox()
+    if (!box) throw new Error('relógio sem posição')
+    // Expandida, a janela cresce para a direita ou, sem espaço, para a esquerda.
+    const area = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea)
+    const expandedX = Math.min(collapsed.x, area.x + area.width - 344)
+    await badge.mouse.move(box.x + 5, box.y + 5)
+    await expect.poll(badgeBounds).toMatchObject({ x: expandedX, width: 344 })
+    const expanded = { x: expandedX, y: collapsed.y }
+
+    // O mouse simulado não move o cursor do sistema: no início do arraste o
+    // cursor está em (500, 300); depois, 100 px para a esquerda e 80 para baixo.
+    await app.evaluate(({ screen }) => {
+      let calls = 0
+      screen.getCursorScreenPoint = () => (calls++ === 0 ? { x: 500, y: 300 } : { x: 400, y: 380 })
+    })
+    await badge.mouse.down()
+    for (let i = 1; i <= 6; i++) await badge.mouse.move(box.x + 5 + i, box.y + 5)
+    await badge.mouse.up()
+
+    // A pílula andou 100 px para a esquerda e 80 para baixo. Ao liberar a captura,
+    // o Chromium pode avisar que o mouse saiu e a pílula recolhe: os dois valem.
+    anchor = { x: collapsed.x - 100, y: collapsed.y + 80 }
+    const moved = [
+      { x: expanded.x - 100, y: anchor.y, width: 344 },
+      { x: anchor.x, y: anchor.y, width: 212 },
+    ]
+    await expect
+      .poll(async () => {
+        const b = await badgeBounds()
+        if (process.env['DEBUG_DRAG'])
+          console.log('DRAG', JSON.stringify({ b, collapsed, expanded }))
+        return moved.some((m) => m.x === b?.x && m.y === b.y && m.width === b.width)
+      })
+      .toBe(true)
+  } finally {
+    await app.close()
+  }
+
+  const db = new Database(join(data.dir, 'pomodoro.db'), { readonly: true })
+  const saved = db.prepare("SELECT x, y FROM window_state WHERE name = 'badge'").get()
+  db.close()
+  data.cleanup()
+  // Salva a posição da pílula recolhida, mesmo tendo arrastado expandida.
+  expect(saved).toEqual(anchor)
 })

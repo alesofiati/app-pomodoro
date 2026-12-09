@@ -1,0 +1,16 @@
+node_modules/
+out/
+release/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.db
+*.db-wal
+*.db-shm
+*.tsbuildinfo

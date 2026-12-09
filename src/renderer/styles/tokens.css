@@ -1,0 +1,18 @@
+/* Tokens visuais do canvas "Pomodoro App - Visual". Cores só por aqui. */
+:root {
+  --color-bg: #16171c;
+  --color-surface: #1c1d23;
+  --color-border: #25272f;
+  --color-text: #ecedf1;
+  --color-text-secondary: #9a9eaa;
+  --color-focus: #ff6b57;
+  --color-break: #3fcfb0;
+  --color-paused: #6b6f7a;
+
+  --radius-card: 12px;
+  --radius-badge: 26px;
+  --radius-primary-button: 30px;
+
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}

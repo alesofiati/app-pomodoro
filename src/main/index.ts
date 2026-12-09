@@ -1,7 +1,8 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, powerMonitor } from 'electron'
 import type Database from 'better-sqlite3'
 import { APP_ID, APP_NAME, DB_FILE_NAME } from '@shared/constants'
+import { t } from '@shared/i18n/pt-BR'
 import { localDate } from '@shared/format'
 import {
   IpcChannel,
@@ -16,7 +17,8 @@ import { openDatabase } from './db/connection'
 import { createSessionsRepo } from './db/sessions-repo'
 import { createSettingsRepo } from './db/settings-repo'
 import { createWindowStateRepo } from './db/window-state-repo'
-import { notifyStageEnded } from './notify'
+import { backupDatabase, backupFileName } from './db/backup'
+import { notify, notifyStageEnded } from './notify'
 import { buildStats } from './stats'
 import { TimerController } from './timer'
 import { TrayController } from './tray'
@@ -152,9 +154,28 @@ function onTrayAction(action: TrayAction): void {
     case 'badge':
       windows?.openBadge()
       break
+    case 'backup':
+      void exportBackup()
+      break
     case 'quit':
       app.quit()
       break
+  }
+}
+
+async function exportBackup(): Promise<void> {
+  if (!db) return
+  const { canceled, filePath } = await dialog.showSaveDialog({
+    title: t.backup.dialogTitle,
+    defaultPath: join(app.getPath('documents'), backupFileName(Date.now())),
+    filters: [{ name: t.backup.filterName, extensions: ['db'] }],
+  })
+  if (canceled || !filePath) return
+  try {
+    await backupDatabase(db, filePath)
+    notify(filePath, t.backup.done)
+  } catch {
+    notify(filePath, t.backup.failed)
   }
 }
 

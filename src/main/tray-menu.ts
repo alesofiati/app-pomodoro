@@ -3,7 +3,7 @@ import { formatClock } from '@shared/format'
 import { t } from '@shared/i18n/pt-BR'
 import type { TimerSnapshot } from '@shared/timer'
 
-export type TrayAction = 'show' | 'toggle' | 'skip' | 'badge' | 'quit'
+export type TrayAction = 'show' | 'toggle' | 'skip' | 'badge' | 'backup' | 'quit'
 
 export interface TrayMenuItem {
   action: TrayAction
@@ -18,6 +18,7 @@ export function trayMenu(s: TimerSnapshot): (TrayMenuItem | 'separator')[] {
     { action: 'skip', label: t.tray.skip },
     { action: 'badge', label: t.header.badge },
     'separator',
+    { action: 'backup', label: t.tray.backup },
     { action: 'quit', label: t.tray.quit },
   ]
 }

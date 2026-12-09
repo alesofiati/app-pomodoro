@@ -77,7 +77,14 @@ export const ptBR = {
   tray: {
     show: 'Mostrar',
     skip: 'Pular etapa',
+    backup: 'Exportar backup…',
     quit: 'Sair',
+  },
+  backup: {
+    dialogTitle: 'Exportar backup do Pomodoro',
+    filterName: 'Banco SQLite',
+    done: 'Backup salvo',
+    failed: 'Não foi possível salvar o backup',
   },
   notification: {
     title: 'Pomodoro',

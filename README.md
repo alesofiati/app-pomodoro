@@ -22,21 +22,37 @@ sudo apt install libnss3 libnspr4 libasound2t64 libgtk-3-0 libgbm1 libxss1 libno
 
 ## Scripts
 
-| Comando              | O que faz                                   |
-| -------------------- | ------------------------------------------- |
-| `npm run dev`        | App em desenvolvimento com recarga rápida   |
-| `npm run lint`       | ESLint + Prettier                           |
-| `npm run typecheck`  | Checagem de tipos                           |
-| `npm test`           | Vitest (unitário e banco em memória)        |
-| `npm run test:e2e`   | Playwright no app compilado                 |
-| `npm run dist:win`   | Instalador NSIS e versão portátil (Windows) |
-| `npm run dist:linux` | .deb e AppImage (Linux)                     |
+| Comando                     | O que faz                                   |
+| --------------------------- | ------------------------------------------- |
+| `npm run dev`               | App em desenvolvimento com recarga rápida   |
+| `npm run lint`              | ESLint + Prettier                           |
+| `npm run typecheck`         | Checagem de tipos                           |
+| `npm test`                  | Vitest (unitário e banco em memória)        |
+| `npm run test:e2e`          | Playwright no app compilado                 |
+| `npm run test:e2e:packaged` | Playwright no app empacotado                |
+| `npm run dist:win`          | Instalador NSIS e versão portátil (Windows) |
+| `npm run dist:linux`        | .deb e AppImage (Linux)                     |
 
 ## Release
 
-Criar uma tag `v*` (ex.: `git tag v0.1.0 && git push --tags`) dispara
-`.github/workflows/release.yml`, que gera os quatro instaladores e anexa a um rascunho
-de release no GitHub.
+1. Atualize a versão no `package.json` e o `CHANGELOG.md`.
+2. Crie e envie a tag: `git tag v0.1.0 && git push origin v0.1.0`.
+3. O workflow `release.yml` gera os quatro instaladores, testa o app empacotado e anexa
+   tudo a um rascunho de release no GitHub.
+4. Instale os pacotes e siga a [lista de verificação manual](docs/checklist-release.md)
+   antes de publicar o rascunho.
+
+O CI (`ci.yml`) roda lint, typecheck e testes, inclusive e2e, em todo push na `main` e
+em todo pull request, no Windows e no Linux.
+
+## Backup
+
+Pelo menu da bandeja, **Exportar backup…** salva uma cópia do banco sem fechar o app.
+
+## Ícone
+
+`build/icon.png` é provisório, gerado por `node scripts/generate-icon.mjs`. Para trocar,
+substitua o arquivo por um PNG de 512×512.
 
 ## Fontes
 

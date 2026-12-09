@@ -11,11 +11,17 @@ export function tempUserData(): { dir: string; cleanup: () => void } {
   return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) }
 }
 
+/**
+ * Com E2E_EXECUTABLE, os testes rodam no app empacotado (npm run test:e2e:packaged);
+ * sem ele, no build de desenvolvimento em out/.
+ */
+const packaged = process.env['E2E_EXECUTABLE']
+
 export async function launchApp(
   userDataDir: string,
 ): Promise<{ app: ElectronApplication; win: Page }> {
   const app = await electron.launch({
-    args: [MAIN_ENTRY],
+    ...(packaged ? { executablePath: packaged, args: [] } : { args: [MAIN_ENTRY] }),
     env: { ...process.env, POMODORO_USER_DATA_DIR: userDataDir },
   })
   const win = await app.firstWindow()

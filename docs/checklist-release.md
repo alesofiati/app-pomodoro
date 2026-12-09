@@ -1,0 +1,65 @@
+# Lista de verificação manual do release
+
+O comportamento de janela, bandeja e notificação muda de um ambiente gráfico para outro e não dá para cobrir só com testes automáticos. Antes de publicar um release, instale o pacote numa máquina limpa e confira cada item abaixo.
+
+Ambientes: Windows 11, Ubuntu 24.04 (GNOME, Wayland e X11), Linux Mint (Cinnamon) e Kubuntu (KDE).
+
+Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
+
+## Instalação
+
+| Item                                                  | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| ----------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Instalador (.exe ou .deb) instala e cria o atalho     |        |                |            |      |         |
+| Versão portátil (.exe) ou AppImage abre sem instalar  |        |                |            |      |         |
+| Abrir o app duas vezes traz a janela existente        |        |                |            |      |         |
+| O ícone do app aparece na barra de tarefas ou no dock |        |                |            |      |         |
+
+## Timer
+
+| Item                                                                                  | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| ------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Depois de 25 min, o timer está no máximo 1 s fora do relógio, com a janela minimizada |        |                |            |      |         |
+| Ciclo completo: foco → curta 3 vezes, depois foco → longa                             |        |                |            |      |         |
+| Notificação nativa ao fim de cada etapa ("Hora da pausa curta")                       |        |                |            |      |         |
+| Som curto ao fim de cada etapa; desligado em "Tocar som", não toca                    |        |                |            |      |         |
+| Suspender o computador durante um foco e voltar depois do fim: uma notificação só     |        |                |            |      |         |
+| Espaço, R e S funcionam com a janela em foco                                          |        |                |            |      |         |
+
+## Modo badge
+
+| Item                                                                                         | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| -------------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Abre ao iniciar o foco e a janela principal sai da frente                                    |        |                |            |      |         |
+| Fundo transparente fora da pílula (sem retângulo preto)                                      |        |                |            |      |         |
+| Fica por cima de outras janelas, inclusive em tela cheia no Windows                          |        |                |            |      |         |
+| Arrastar pela alça funciona                                                                  |        |                |            |      |         |
+| Volta à mesma posição depois de reiniciar o app (não vale no Wayland)                        |        | n/a            |            |      |         |
+| Passar o mouse expande e mostra os controles; perto da borda direita expande para a esquerda |        |                |            |      |         |
+| Estados: pausado (tracejado, cinza) e último minuto (borda acesa)                            |        |                |            |      |         |
+| "Abrir janela completa" e fechar o badge trazem a janela principal                           |        |                |            |      |         |
+
+## Bandeja e barra de tarefas
+
+| Item                                                                    | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| ----------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Ícone na bandeja muda de cor com o modo                                 |        |                |            |      |         |
+| Tooltip mostra o tempo restante (onde o sistema mostra tooltip)         |        |                |            |      |         |
+| Menu: Mostrar, Iniciar/Pausar, Pular, Modo badge, Exportar backup, Sair |        |                |            |      |         |
+| "Exportar backup…" salva um arquivo .db que abre num leitor de SQLite   |        |                |            |      |         |
+| Fechar a janela com "Fechar para a bandeja" ligado só esconde           |        |                |            |      |         |
+| Progresso no ícone da barra de tarefas durante uma etapa (Windows, KDE) |        | n/a            | n/a        | n/a  |         |
+
+## Dados
+
+| Item                                                                                            | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| ----------------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Configurações e histórico iguais depois de fechar e reabrir                                     |        |                |            |      |         |
+| Estatísticas batem com o número de pomodoros feitos no dia e na semana                          |        |                |            |      |         |
+| Banco em `%APPDATA%\Pomodoro\pomodoro.db` (Windows) ou `~/.config/Pomodoro/pomodoro.db` (Linux) |        |                |            |      |         |
+
+## Problemas conhecidos
+
+- No Wayland, o sistema escolhe a posição das janelas: o badge não volta ao lugar salvo.
+- No GNOME sem a extensão AppIndicator, o ícone da bandeja não aparece. Como a janela some ao fechar, abra o app de novo para trazê-la de volta, ou desligue "Fechar para a bandeja".
+- Sem assinatura de código, o Windows mostra o aviso do SmartScreen na primeira instalação.

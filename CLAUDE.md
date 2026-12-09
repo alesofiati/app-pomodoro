@@ -12,6 +12,7 @@ Estatísticas, Modo badge, Estados do badge).
 - `npm run typecheck`  tsc --noEmit
 - `npm test`           Vitest (unitário e banco em memória)
 - `npm run test:e2e`   Playwright no app compilado (`out/`)
+- `npm run test:e2e:packaged`  Playwright no app empacotado (antes de release)
 - `npm run dist:win` / `npm run dist:linux`  instaladores (electron-builder)
 
 Antes de dizer que uma tarefa está pronta: lint, typecheck e test passando.

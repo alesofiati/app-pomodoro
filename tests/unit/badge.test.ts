@@ -94,10 +94,17 @@ describe('geometria do badge', () => {
 })
 
 describe('bandeja', () => {
-  it('menu tem Mostrar, Iniciar/Pausar, Pular, Modo badge e Sair', () => {
+  it('menu tem Mostrar, Iniciar/Pausar, Pular, Modo badge, backup e Sair', () => {
     const labels = (s: TimerSnapshot) =>
       trayMenu(s).flatMap((i) => (i === 'separator' ? [] : [i.label]))
-    expect(labels(snap())).toEqual(['Mostrar', 'Pausar', 'Pular etapa', 'Modo badge', 'Sair'])
+    expect(labels(snap())).toEqual([
+      'Mostrar',
+      'Pausar',
+      'Pular etapa',
+      'Modo badge',
+      'Exportar backup…',
+      'Sair',
+    ])
     expect(labels(snap({ status: 'ready' }))[1]).toBe('Iniciar')
   })
 

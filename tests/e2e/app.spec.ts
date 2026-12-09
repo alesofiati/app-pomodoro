@@ -17,6 +17,12 @@ test('abre a janela principal com a ponte segura', async () => {
     }))
     expect(exposed).toEqual({ bridge: 'function', require: 'undefined', process: 'undefined' })
 
+    const csp = await win
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content')
+    expect(csp).toContain("default-src 'self'")
+    expect(csp).not.toContain('ws:')
+
     const size = await win.evaluate(() => [window.innerWidth, window.innerHeight])
     expect(size).toEqual([380, 640])
   } finally {

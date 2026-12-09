@@ -1,0 +1,30 @@
+.ring {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.track {
+  fill: none;
+  stroke: var(--color-ring-track);
+}
+
+.arc {
+  fill: none;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.9s linear,
+    stroke 0.3s;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}

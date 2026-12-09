@@ -3,8 +3,21 @@
  * Todo canal novo: nome `dominio:acao`, declarado aqui, exposto no preload
  * como função nomeada e validado no principal.
  */
+import { TIMER_MODES, type TimerMode } from './constants'
+import type { TimerCommand, TimerSnapshot } from './timer'
+
 export const IpcChannel = {
   AppInfo: 'app:info',
+  /** tela → principal: comando do timer. */
+  TimerCommand: 'timer:command',
+  /** tela → principal: estado atual (para a primeira pintura). */
+  TimerGet: 'timer:get',
+  /** principal → telas: estado mudou. */
+  TimerState: 'timer:state',
+  /** principal → telas: uma etapa terminou (tocar som, atualizar resumo). */
+  TimerStageEnded: 'timer:stage-ended',
+  /** tela → principal: resumo de estatísticas. */
+  StatsGet: 'stats:get',
 } as const
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -16,7 +29,44 @@ export interface AppInfo {
   platform: string
 }
 
+export interface StageEndedEvent {
+  endedMode: TimerMode
+  completed: boolean
+  nextMode: TimerMode
+  /** Se o som deve tocar, conforme as configurações. */
+  playSound: boolean
+}
+
+export interface StatsSummary {
+  today: { pomodoros: number; focusSec: number }
+}
+
 /** API exposta às telas em `window.pomodoro`. */
 export interface PomodoroApi {
   getAppInfo(): Promise<AppInfo>
+  timer: {
+    command(cmd: TimerCommand): void
+    get(): Promise<TimerSnapshot>
+    /** Devolve a função que cancela a inscrição. */
+    onState(listener: (state: TimerSnapshot) => void): () => void
+    onStageEnded(listener: (event: StageEndedEvent) => void): () => void
+  }
+  stats: {
+    get(): Promise<StatsSummary>
+  }
+}
+
+const SIMPLE_COMMANDS = ['start', 'pause', 'reset', 'skip'] as const
+
+/** Valida um comando vindo da tela. Devolve null se for inválido. */
+export function parseTimerCommand(input: unknown): TimerCommand | null {
+  if (typeof input !== 'object' || input === null) return null
+  const { type, mode } = input as { type?: unknown; mode?: unknown }
+  if ((SIMPLE_COMMANDS as readonly unknown[]).includes(type)) {
+    return { type: type as (typeof SIMPLE_COMMANDS)[number] }
+  }
+  if (type === 'setMode' && (TIMER_MODES as readonly unknown[]).includes(mode)) {
+    return { type: 'setMode', mode: mode as TimerMode }
+  }
+  return null
 }

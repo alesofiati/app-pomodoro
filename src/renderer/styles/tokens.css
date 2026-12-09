@@ -9,6 +9,16 @@
   --color-break: #3fcfb0;
   --color-paused: #6b6f7a;
 
+  /* Controles (abas, botões redondos, anel) */
+  --color-control: #1f2027;
+  --color-control-border: #2e3038;
+  --color-control-icon: #c9ccd4;
+  --color-control-active: #2c2e37;
+  --color-control-active-text: #ffffff;
+  --color-ring-track: #24262e;
+  --color-header-icon: #a9adb8;
+  --color-header-icon-hover: #ffffff;
+
   --radius-card: 12px;
   --radius-badge: 26px;
   --radius-primary-button: 30px;

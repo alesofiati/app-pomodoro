@@ -68,7 +68,8 @@ Antes de dizer que uma tarefa está pronta: lint, typecheck e test passando.
   texto secundário #9A9EAA, foco #FF6B57, pausa #3FCFB0, pausado #6B6F7A.
 - Fontes Inter e Space Grotesk empacotadas em `src/renderer/assets/fonts`.
 - Janela principal 380×640 fixa; badge 200×52 (expande ao passar o mouse).
-- Textos de interface só em `src/renderer/i18n/pt-BR.ts`, nunca soltos no JSX.
+- Textos de interface (telas e notificações) só em `src/shared/i18n/pt-BR.ts`,
+  nunca soltos no JSX.
 - Ícones em SVG inline com `currentColor`. Sem emoji.
 - Acessibilidade: `<button>` reais, `aria-label` em botões só de ícone,
   contraste mínimo 4.5:1, alvos de clique ≥ 40 px.

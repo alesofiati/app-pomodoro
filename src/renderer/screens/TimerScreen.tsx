@@ -123,7 +123,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
           // aria-label fixo: senão o texto da dica (::after) entra no nome do botão.
           aria-label={running ? t.timer.pause : t.timer.start}
           data-tip={running ? t.tips.pause : t.tips.start}
-          onClick={() => command({ type: running ? 'pause' : 'start' })}
+          onClick={() => command({ type: 'toggle' })}
         >
           {running ? <PauseIcon /> : <PlayIcon />}
           <span>{running ? t.timer.pause : t.timer.start}</span>

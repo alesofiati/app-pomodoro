@@ -9,6 +9,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - O ponteiro do mouse sumia ao passar sobre o badge. A pílula agora tem tamanho fixo, com os controles sempre à mostra, e não muda de tamanho com o mouse.
 - No modo badge, a janela principal continuava aberta na barra de tarefas. Agora só o badge fica aberto, e a janela completa volta quando a pessoa pede: "Abrir janela completa", "Mostrar" na bandeja ou abrir o app de novo.
 - O ícone de Configurações parecia um sol. Agora é a engrenagem do canvas.
+- Apertar Espaço (ou Iniciar/Pausar) duas vezes rápido às vezes não pausava o timer. Agora quem decide entre iniciar e pausar é o processo principal, com o estado real.
 
 ### Alterado
 

@@ -92,7 +92,7 @@ export function Badge({ state }: { state: TimerSnapshot }) {
           className={styles.control}
           aria-label={toggleLabel}
           title={toggleLabel}
-          onClick={() => command({ type: running ? 'pause' : 'start' })}
+          onClick={() => command({ type: 'toggle' })}
         >
           {running ? <SmallPauseIcon /> : <SmallPlayIcon />}
         </button>

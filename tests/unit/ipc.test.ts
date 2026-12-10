@@ -4,6 +4,7 @@ import { parseBadgeDrag, parseTimerCommand } from '@shared/ipc'
 describe('parseTimerCommand', () => {
   it('aceita os comandos conhecidos', () => {
     expect(parseTimerCommand({ type: 'start' })).toEqual({ type: 'start' })
+    expect(parseTimerCommand({ type: 'toggle' })).toEqual({ type: 'toggle' })
     expect(parseTimerCommand({ type: 'skip', extra: 1 })).toEqual({ type: 'skip' })
     expect(parseTimerCommand({ type: 'setMode', mode: 'long' })).toEqual({
       type: 'setMode',

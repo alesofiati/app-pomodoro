@@ -149,13 +149,12 @@ function enteredFocus(prev: TimerSnapshot | null, next: TimerSnapshot): boolean 
 }
 
 function onTrayAction(action: TrayAction): void {
-  const snap = timer?.snapshot()
   switch (action) {
     case 'show':
       windows?.openFull()
       break
     case 'toggle':
-      timer?.command({ type: snap?.status === 'running' ? 'pause' : 'start' })
+      timer?.command({ type: 'toggle' })
       break
     case 'skip':
       timer?.command({ type: 'skip' })

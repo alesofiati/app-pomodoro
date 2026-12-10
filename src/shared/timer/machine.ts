@@ -33,6 +33,8 @@ export interface TimerState {
 export type TimerCommand =
   | { type: 'start' }
   | { type: 'pause' }
+  /** Inicia ou pausa conforme o estado real (Espaço, botão Iniciar/Pausar, bandeja). */
+  | { type: 'toggle' }
   | { type: 'reset' }
   | { type: 'skip' }
   | { type: 'setMode'; mode: TimerMode }
@@ -155,6 +157,10 @@ export function reduce(
       if (remainingMs === 0) return reduce(state, { type: 'tick' }, settings, now)
       return { state: { ...state, status: 'paused', remainingMs, endAt: null }, ended: null }
     }
+
+    case 'toggle':
+      // Decide aqui, e não na tela: a tela pode ainda não ter recebido o último estado.
+      return reduce(state, { type: state.status === 'running' ? 'pause' : 'start' }, settings, now)
 
     case 'tick': {
       if (state.status !== 'running' || state.endAt === null) return { state, ended: null }

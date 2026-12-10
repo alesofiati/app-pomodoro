@@ -1,7 +1,12 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test'
+import {
+  _electron as electron,
+  type ElectronApplication,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 
 export const MAIN_ENTRY = resolve(__dirname, '../../out/main/index.js')
 
@@ -27,4 +32,21 @@ export async function launchApp(
   const win = await app.firstWindow()
   await win.getByTestId('clock').waitFor()
   return { app, win }
+}
+
+/**
+ * Clica num botão que fecha a própria janela e espera ela fechar.
+ * O Playwright ainda conversa com a página depois do clique; se ela fecha
+ * antes disso (comum no CI), o clique dá "Target page ... has been closed"
+ * mesmo tendo funcionado. Só esse erro é aceito.
+ */
+export async function clickAndWaitClose(page: Page, target: Locator): Promise<void> {
+  const closed = page.waitForEvent('close')
+  const click = target.click().then(
+    () => null,
+    (err: unknown) => err,
+  )
+  await closed
+  const err = await click
+  if (err && !/has been closed/.test(String(err))) throw err
 }

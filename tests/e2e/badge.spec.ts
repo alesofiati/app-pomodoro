@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { launchApp, tempUserData } from './helpers'
+import { clickAndWaitClose, launchApp, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
 
@@ -68,7 +68,7 @@ test('botão do cabeçalho abre o badge, sempre no topo, e "abrir janela complet
       .toBe(344)
     await expect(badge.getByRole('button', btn('Pular etapa'))).toBeVisible()
 
-    await badge.getByRole('button', btn('Abrir janela completa')).click()
+    await clickAndWaitClose(badge, badge.getByRole('button', btn('Abrir janela completa')))
     // Restaurar a janela leva um instante no X11: espera em vez de ler uma vez.
     await expect
       .poll(async () => {

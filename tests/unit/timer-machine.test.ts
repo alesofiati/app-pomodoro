@@ -264,3 +264,31 @@ describe('mudança de configurações', () => {
     expect(applySettings(s, { ...settings, longBreakEvery: 2 }).cycle).toBe(2)
   })
 })
+
+// Bug: o Espaço decidia entre iniciar e pausar na tela, com o estado que ela
+// tinha. Dois Espaços seguidos mandavam "iniciar" duas vezes e o timer não
+// pausava. Agora a tela manda "toggle" e o principal decide com o estado real.
+describe('toggle (iniciar ou pausar)', () => {
+  it('dois toggles seguidos iniciam e pausam', () => {
+    const { state } = play(initialState(settings), [
+      [T0, { type: 'toggle' }],
+      [T0 + 50, { type: 'toggle' }],
+    ])
+    expect(state).toMatchObject({ status: 'paused', remainingMs: 25 * MIN - 50, endAt: null })
+  })
+
+  it('pausado: toggle continua de onde parou', () => {
+    const { state } = play(initialState(settings), [
+      [T0, { type: 'toggle' }],
+      [T0 + 5 * MIN, { type: 'toggle' }],
+      [T0 + 60 * MIN, { type: 'toggle' }],
+    ])
+    expect(state).toMatchObject({ status: 'running', endAt: T0 + 60 * MIN + 20 * MIN })
+  })
+
+  it('rodando com o tempo já esgotado: encerra a etapa, como o pause', () => {
+    const running = reduce(initialState(settings), { type: 'start' }, settings, T0).state
+    const t = reduce(running, { type: 'toggle' }, settings, T0 + 25 * MIN)
+    expect(t.ended).toMatchObject({ mode: 'focus', status: 'completed' })
+  })
+})

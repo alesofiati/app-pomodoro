@@ -115,7 +115,7 @@ export function parseBadgeDrag(input: unknown): BadgeDragEvent | null {
   return null
 }
 
-const SIMPLE_COMMANDS = ['start', 'pause', 'reset', 'skip'] as const
+const SIMPLE_COMMANDS = ['start', 'pause', 'toggle', 'reset', 'skip'] as const
 
 /** Valida um comando vindo da tela. Devolve null se for inválido. */
 export function parseTimerCommand(input: unknown): TimerCommand | null {

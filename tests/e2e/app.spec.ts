@@ -142,6 +142,14 @@ test('atalhos: Espaço inicia e pausa, R reinicia, S pula', async () => {
     await win.keyboard.press('Space')
     await expect(win.getByRole('button', { name: 'Iniciar', exact: true })).toBeVisible()
 
+    // Bug (falhou no CI do Windows): dois Espaços seguidos, antes de a tela receber
+    // o estado "rodando", mandavam "iniciar" duas vezes e o timer não pausava.
+    // "Iniciar" já está à mostra: espera o estado assentar antes de conferir.
+    await win.keyboard.press('Space')
+    await win.keyboard.press('Space')
+    await win.waitForTimeout(1_000)
+    await expect(win.getByRole('button', { name: 'Iniciar', exact: true })).toBeVisible()
+
     await win.keyboard.press('r')
     await expect(clock).toHaveText('25:00')
 

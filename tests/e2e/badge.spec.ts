@@ -69,9 +69,13 @@ test('botão do cabeçalho abre o badge, sempre no topo, e "abrir janela complet
     await expect(badge.getByRole('button', btn('Pular etapa'))).toBeVisible()
 
     await badge.getByRole('button', btn('Abrir janela completa')).click()
-    await expect.poll(async () => (await windowsInfo(app)).length).toBe(1)
-    const main = (await windowsInfo(app))[0]
-    expect(main).toMatchObject({ badge: false, visible: true, minimized: false })
+    // Restaurar a janela leva um instante no X11: espera em vez de ler uma vez.
+    await expect
+      .poll(async () => {
+        const all = await windowsInfo(app)
+        return all.length === 1 ? all[0] : all.length
+      })
+      .toMatchObject({ badge: false, visible: true, minimized: false })
   } finally {
     await app.close()
     data.cleanup()
@@ -203,6 +207,8 @@ test('arrastar a pílula move a janela e a posição fica salva', async () => {
     const moved = [
       { x: expanded.x - 100, y: anchor.y, width: 344 },
       { x: anchor.x, y: anchor.y, width: 212 },
+      // Recolheu e expandiu de novo a partir da nova posição (perto da borda, para a esquerda).
+      { x: Math.min(anchor.x, area.x + area.width - 344), y: anchor.y, width: 344 },
     ]
     await expect
       .poll(async () => {

@@ -1,70 +1,15 @@
-// Gera build/icon.png (512×512): fundo escuro arredondado com o anel do timer.
-// Ícone provisório, nas cores do canvas. Troque o arquivo quando houver um definitivo.
-// Uso: node scripts/generate-icon.mjs
+// Gera build/icon.png (512×512) a partir da logo do canvas (src/main/logo.ts).
+// Uso: node --no-warnings scripts/generate-icon.mjs  (Node 22.18+, que lê TypeScript direto)
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
+import { appIconScene, rasterize } from '../src/main/logo.ts'
 
 const SIZE = 512
-const SS = 4 // supersampling por eixo, para bordas suaves
-const BG = [0x16, 0x17, 0x1c]
-const TRACK = [0x24, 0x26, 0x2e]
-const FOCUS = [0xff, 0x6b, 0x57]
-
-const CORNER = 112
-const RING_R = 168
-const RING_W = 46
-// Arco aceso: de 12h no sentido horário, 75% da volta (o timer esvaziando).
-const ARC = 0.75
-
-function insideRoundedSquare(x, y) {
-  const cx = Math.min(Math.max(x, CORNER), SIZE - CORNER)
-  const cy = Math.min(Math.max(y, CORNER), SIZE - CORNER)
-  return Math.hypot(x - cx, y - cy) <= CORNER
-}
-
-function sample(x, y) {
-  if (!insideRoundedSquare(x, y)) return null
-  const dx = x - SIZE / 2
-  const dy = y - SIZE / 2
-  const d = Math.hypot(dx, dy)
-  // Ângulo a partir de 12h, sentido horário, de 0 a 1.
-  const turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1
-  // Pontas arredondadas do arco (antes do trilho, para ficarem por cima).
-  for (const t of [0, ARC]) {
-    const a = t * 2 * Math.PI
-    const ex = Math.sin(a) * RING_R
-    const ey = -Math.cos(a) * RING_R
-    if (Math.hypot(dx - ex, dy - ey) <= RING_W / 2) return FOCUS
-  }
-  const onRing = Math.abs(d - RING_R) <= RING_W / 2
-  if (onRing) return turn <= ARC ? FOCUS : TRACK
-  return BG
-}
-
+const rgba = rasterize(appIconScene(), SIZE, 'rgba', 6)
 const raw = Buffer.alloc(SIZE * (SIZE * 4 + 1))
 for (let y = 0; y < SIZE; y++) {
   raw[y * (SIZE * 4 + 1)] = 0 // filtro "none"
-  for (let x = 0; x < SIZE; x++) {
-    let r = 0,
-      g = 0,
-      b = 0,
-      a = 0
-    for (let sy = 0; sy < SS; sy++) {
-      for (let sx = 0; sx < SS; sx++) {
-        const c = sample(x + (sx + 0.5) / SS, y + (sy + 0.5) / SS)
-        if (!c) continue
-        r += c[0]
-        g += c[1]
-        b += c[2]
-        a++
-      }
-    }
-    const i = y * (SIZE * 4 + 1) + 1 + x * 4
-    raw[i] = a ? Math.round(r / a) : 0
-    raw[i + 1] = a ? Math.round(g / a) : 0
-    raw[i + 2] = a ? Math.round(b / a) : 0
-    raw[i + 3] = Math.round((a / (SS * SS)) * 255)
-  }
+  rgba.copy(raw, y * (SIZE * 4 + 1) + 1, y * SIZE * 4, (y + 1) * SIZE * 4)
 }
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {

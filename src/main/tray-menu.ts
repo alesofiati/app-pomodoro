@@ -30,6 +30,7 @@ export function trayTooltip(s: TimerSnapshot): string {
 
 /** Cor do ícone da bandeja: modo atual, cinza se pausado. */
 export function trayColor(s: TimerSnapshot): string {
-  if (s.status === 'paused') return '#6B6F7A'
+  // Na bandeja o cinza é mais claro que o token (#6B6F7A), como no canvas da logo.
+  if (s.status === 'paused') return '#8C909C'
   return s.mode === 'focus' ? '#FF6B57' : '#3FCFB0'
 }

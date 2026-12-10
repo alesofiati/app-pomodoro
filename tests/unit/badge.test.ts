@@ -7,7 +7,7 @@ import {
   defaultBadgePosition,
   isOnScreen,
 } from '../../src/main/badge-geometry'
-import { circleBitmap } from '../../src/main/tray-icon'
+import { appIconScene, rasterize, trayIconScene } from '../../src/main/logo'
 import { trayColor, trayMenu, trayTooltip } from '../../src/main/tray-menu'
 
 const snap = (o: Partial<TimerSnapshot> = {}): TimerSnapshot => ({
@@ -116,13 +116,26 @@ describe('bandeja', () => {
   it('cor do ícone acompanha o modo', () => {
     expect(trayColor(snap())).toBe('#FF6B57')
     expect(trayColor(snap({ mode: 'long' }))).toBe('#3FCFB0')
-    expect(trayColor(snap({ status: 'paused' }))).toBe('#6B6F7A')
+    expect(trayColor(snap({ status: 'paused' }))).toBe('#8C909C')
   })
 
-  it('círculo: centro opaco na cor pedida, canto transparente', () => {
-    const buf = circleBitmap(16, '#FF6B57')
-    const px = (x: number, y: number) => [...buf.subarray((y * 16 + x) * 4, (y * 16 + x) * 4 + 4)]
-    expect(px(8, 8)).toEqual([0x57, 0x6b, 0xff, 255])
+  it('ícone da bandeja: anel na cor pedida, abertura no topo com o ponto, centro vazio', () => {
+    const buf = rasterize(trayIconScene('#FF6B57'), 32, 'bgra')
+    const px = (x: number, y: number) => [...buf.subarray((y * 32 + x) * 4, (y * 32 + x) * 4 + 4)]
+    expect(px(16, 27)).toEqual([0x57, 0x6b, 0xff, 255]) // base do anel
+    expect(px(5, 17)).toEqual([0x57, 0x6b, 0xff, 255]) // lado esquerdo
+    expect(px(16, 17)[3]).toBe(0) // centro
+    expect(px(16, 7)[3]).toBe(0) // abertura no topo
+    expect(px(16, 4)).toEqual([0x57, 0x6b, 0xff, 255]) // ponto (folha)
     expect(px(0, 0)[3]).toBe(0)
+  })
+
+  it('ícone do app: fundo escuro arredondado, anel coral e folha verde-água', () => {
+    const buf = rasterize(appIconScene(), 512, 'rgba', 1)
+    const px = (x: number, y: number) => [...buf.subarray((y * 512 + x) * 4, (y * 512 + x) * 4 + 4)]
+    expect(px(0, 0)[3]).toBe(0) // canto arredondado
+    expect(px(256, 276)).toEqual([0x16, 0x17, 0x1c, 255]) // centro
+    expect(px(256, 426)).toEqual([0xff, 0x6b, 0x57, 255]) // base do anel
+    expect(px(220, 118)).toEqual([0x3f, 0xcf, 0xb0, 255]) // folha
   })
 })

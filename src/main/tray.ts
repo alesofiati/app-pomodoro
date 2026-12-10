@@ -1,15 +1,19 @@
 import { Menu, Tray, nativeImage, type NativeImage } from 'electron'
 import type { TimerSnapshot } from '@shared/timer'
-import { circleBitmap } from './tray-icon'
+import { rasterize, trayIconScene } from './logo'
 import { trayColor, trayMenu, trayTooltip, type TrayAction } from './tray-menu'
 
 function iconFor(color: string): NativeImage {
-  const image = nativeImage.createFromBitmap(circleBitmap(16, color), { width: 16, height: 16 })
+  const scene = trayIconScene(color)
+  const image = nativeImage.createFromBitmap(rasterize(scene, 16, 'bgra'), {
+    width: 16,
+    height: 16,
+  })
   image.addRepresentation({
     scaleFactor: 2,
     width: 32,
     height: 32,
-    buffer: circleBitmap(32, color),
+    buffer: rasterize(scene, 32, 'bgra'),
   })
   return image
 }

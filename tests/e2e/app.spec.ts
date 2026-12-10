@@ -31,6 +31,26 @@ test('abre a janela principal com a ponte segura', async () => {
   }
 })
 
+test('ícone de configurações é uma engrenagem, não um sol', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    // Bug: o ícone era um círculo com 8 raios soltos e parecia um sol. O canvas
+    // desenha uma engrenagem: um contorno fechado com dentes e um furo no meio.
+    const icon = win.getByRole('button', { name: 'Configurações', exact: true }).locator('svg')
+    const paths = await icon
+      .locator('path')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('d') ?? ''))
+    expect(paths).toHaveLength(1)
+    expect(paths[0]?.match(/M/g)).toHaveLength(1)
+    expect(paths[0]?.trim().endsWith('Z')).toBe(true)
+    await expect(icon.locator('circle')).toHaveCount(1)
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
 test('mostra o resumo do dia a partir do banco', async () => {
   const data = tempUserData()
   // Primeira abertura cria o banco com as migrations.

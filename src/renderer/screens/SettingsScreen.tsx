@@ -1,4 +1,4 @@
-import { SETTINGS_LIMITS } from '@shared/constants'
+import { SETTINGS_LIMITS, THEMES } from '@shared/constants'
 import { t } from '@shared/i18n/pt-BR'
 import type { Settings } from '@shared/settings'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -8,7 +8,7 @@ import { useSettings } from '../hooks/useSettings'
 import styles from './SubScreen.module.css'
 
 type NumberKey = keyof typeof SETTINGS_LIMITS
-type BooleanKey = Exclude<keyof Settings, NumberKey>
+type BooleanKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
 
 const TIMES: { key: NumberKey; format: (n: number) => string }[] = [
   { key: 'focusMin', format: t.settings.minutes },
@@ -33,8 +33,23 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
     <main className={styles.screen}>
       <ScreenHeader title={t.settings.title} onBack={onBack} />
       {settings && (
-        <>
-          <h2 className={styles.section}>{t.settings.timesSection}</h2>
+        <div className={styles.scroll}>
+          <h2 className={styles.section}>{t.settings.appearanceSection}</h2>
+          <div className={styles.segmented} role="radiogroup" aria-label={t.settings.theme}>
+            {THEMES.map((theme) => (
+              <button
+                key={theme}
+                role="radio"
+                aria-checked={settings.theme === theme}
+                className={styles.segment}
+                onClick={() => update({ theme })}
+              >
+                {t.settings.themes[theme]}
+              </button>
+            ))}
+          </div>
+
+          <h2 className={`${styles.section} ${styles.sectionSpaced}`}>{t.settings.timesSection}</h2>
           <div className={styles.group}>
             {TIMES.map(({ key, format }) => (
               <Stepper
@@ -62,7 +77,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               />
             ))}
           </div>
-        </>
+        </div>
       )}
     </main>
   )

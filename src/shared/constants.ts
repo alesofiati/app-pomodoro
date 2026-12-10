@@ -14,6 +14,10 @@ export const LAST_MINUTE_SEC = 60
 export const TIMER_MODES = ['focus', 'short', 'long'] as const
 export type TimerMode = (typeof TIMER_MODES)[number]
 
+/** Tema da janela principal. "system" segue o sistema operacional. */
+export const THEMES = ['dark', 'light', 'system'] as const
+export type Theme = (typeof THEMES)[number]
+
 export const SESSION_STATUSES = ['completed', 'skipped', 'reset'] as const
 export type SessionStatus = (typeof SESSION_STATUSES)[number]
 

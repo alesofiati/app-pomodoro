@@ -29,6 +29,10 @@ export const IpcChannel = {
   WindowBadgeHover: 'window:badge-hover',
   /** badge → principal: arrastar a pílula (início, deslocamento, fim). */
   WindowBadgeDrag: 'window:badge-drag',
+  /** tela → principal: tema em uso agora (escuro ou claro). */
+  ThemeGet: 'theme:get',
+  /** principal → telas: o tema em uso mudou (configuração ou sistema). */
+  ThemeState: 'theme:state',
 } as const
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
@@ -39,6 +43,13 @@ export interface AppInfo {
   /** process.platform do principal (ex.: "win32", "linux"). */
   platform: string
 }
+
+/**
+ * Tema em uso, já resolvido pelo principal ("Sistema" vira escuro ou claro).
+ * No Linux, prefers-color-scheme das telas não segue nativeTheme.themeSource:
+ * por isso o principal decide e avisa.
+ */
+export type ActiveTheme = 'dark' | 'light'
 
 export interface StageEndedEvent {
   endedMode: TimerMode
@@ -73,6 +84,11 @@ export interface PomodoroApi {
   }
   stats: {
     get(): Promise<StatsSummary>
+  }
+  theme: {
+    get(): Promise<ActiveTheme>
+    /** Devolve a função que cancela a inscrição. */
+    onChange(listener: (theme: ActiveTheme) => void): () => void
   }
   window: {
     /** Abre o badge (e tira a janela principal da frente) ou fecha e volta à principal. */

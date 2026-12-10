@@ -21,6 +21,13 @@ describe('sanitizeSettings', () => {
     })
   })
 
+  it('tema: aceita só escuro, claro ou sistema', () => {
+    expect(sanitizeSettings({ theme: 'light' })).toEqual({ theme: 'light' })
+    expect(sanitizeSettings({ theme: 'system' })).toEqual({ theme: 'system' })
+    expect(sanitizeSettings({ theme: 'blue' })).toEqual({})
+    expect(sanitizeSettings({ theme: true })).toEqual({})
+  })
+
   it('não quebra com entradas que não são objeto', () => {
     expect(sanitizeSettings(null)).toEqual({})
     expect(sanitizeSettings(42)).toEqual({})

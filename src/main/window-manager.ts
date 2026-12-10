@@ -1,4 +1,4 @@
-import { app, screen, type BrowserWindow } from 'electron'
+import { app, nativeTheme, screen, type BrowserWindow } from 'electron'
 import { APP_NAME, MAIN_WINDOW } from '@shared/constants'
 import { t } from '@shared/i18n/pt-BR'
 import type { BadgeDragEvent } from '@shared/ipc'
@@ -7,6 +7,11 @@ import type { TimerSnapshot } from '@shared/timer'
 import { BADGE_SIZE, badgeBounds, defaultBadgePosition, isOnScreen } from './badge-geometry'
 import type { WindowStateRepo } from './db/window-state-repo'
 import { createSecureWindow, loadRenderer } from './windows'
+
+/** Fundo da janela principal antes de a tela pintar (igual a --color-bg de cada tema). */
+const MAIN_BACKGROUND = { dark: '#16171C', light: '#F7F7F9' } as const
+const mainBackground = () =>
+  nativeTheme.shouldUseDarkColors ? MAIN_BACKGROUND.dark : MAIN_BACKGROUND.light
 
 /** No X11 o mapeamento da janela é assíncrono: reaplica depois que ela aparece. */
 const ON_TOP_RETRY_MS = 250
@@ -62,7 +67,7 @@ export class WindowManager {
       fullscreenable: false,
       show: false,
       title: APP_NAME,
-      backgroundColor: '#16171C',
+      backgroundColor: mainBackground(),
       autoHideMenuBar: true,
       alwaysOnTop: this.getSettings().alwaysOnTop,
       webPreferences: {
@@ -72,6 +77,12 @@ export class WindowManager {
       },
     })
     win.once('ready-to-show', () => win.show())
+    // Tema "Sistema": o sistema trocou de claro para escuro (ou o contrário).
+    const followTheme = () => {
+      if (!win.isDestroyed()) win.setBackgroundColor(mainBackground())
+    }
+    nativeTheme.on('updated', followTheme)
+    win.on('closed', () => nativeTheme.off('updated', followTheme))
     win.on('close', (event) => {
       if (this.quitting) return
       if (this.getSettings().closeToTray && this.hasTray()) {
@@ -99,6 +110,17 @@ export class WindowManager {
 
   applySettings(settings: Settings): void {
     this.main?.setAlwaysOnTop(settings.alwaysOnTop)
+    this.applyTheme(settings)
+  }
+
+  /**
+   * Tema: themeSource faz o prefers-color-scheme das telas seguir a escolha
+   * ("system" segue o sistema). O badge fica sempre escuro (tokens.css).
+   */
+  applyTheme(settings: Settings): void {
+    nativeTheme.themeSource = settings.theme
+    const win = this.main
+    if (win && !win.isDestroyed()) win.setBackgroundColor(mainBackground())
   }
 
   /** Progresso no ícone da barra de tarefas. Onde não existe, não faz nada. */

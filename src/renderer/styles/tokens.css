@@ -1,5 +1,7 @@
 /* Tokens visuais do canvas "Pomodoro App - Visual". Cores só por aqui. */
 :root {
+  color-scheme: dark;
+
   --color-bg: #16171c;
   --color-surface: #1c1d23;
   --color-border: #25272f;
@@ -8,6 +10,11 @@
   --color-focus: #ff6b57;
   --color-break: #3fcfb0;
   --color-paused: #6b6f7a;
+  /* Texto nas cores de modo (rótulo do anel). No claro, tons mais escuros. */
+  --color-focus-text: var(--color-focus);
+  --color-break-text: var(--color-break);
+  /* Texto sobre o botão principal colorido, nos dois temas. */
+  --color-on-accent: #16171c;
 
   /* Controles (abas, botões redondos, anel) */
   --color-control: #1f2027;
@@ -15,11 +22,18 @@
   --color-control-icon: #c9ccd4;
   --color-control-active: #2c2e37;
   --color-control-active-text: #ffffff;
+  --shadow-control-active: none;
+  --color-round-button: #1f2027;
   --color-ring-track: #24262e;
-  --color-header-icon: #a9adb8;
-  --color-header-icon-hover: #ffffff;
+  --color-dot-off: #2e3038;
+  --color-header-icon: #c9ccd4;
+  --color-icon-hover: #24262e;
   --color-stepper: #262830;
   --color-text-muted: #c9ccd4;
+
+  /* Dica ao passar o mouse */
+  --color-tooltip: #2c2e37;
+  --color-tooltip-text: #ffffff;
 
   /* Badge */
   --color-badge-handle: #4a4d57;
@@ -36,4 +50,41 @@
 
   --font-text: 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+/*
+ * Tema claro (canvas "Timer · tema claro"). O principal decide o tema em uso e
+ * a tela marca <html data-theme>. O badge flutua sobre qualquer fundo e fica
+ * sempre escuro.
+ * Configurações e estatísticas não têm prancha clara: usam os mesmos papéis.
+ * Passo, gráfico e texto atenuado não aparecem na prancha e foram derivados
+ * da paleta clara dela.
+ */
+:root[data-theme='light']:not([data-window='badge']) {
+  color-scheme: light;
+
+  --color-bg: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-border: #e3e5ea;
+  --color-text: #16171c;
+  --color-text-secondary: #5d616b;
+  --color-focus-text: #c2412d;
+  --color-break-text: #13846d;
+
+  --color-control: #ecedf1;
+  --color-control-border: #dadce2;
+  --color-control-icon: #3a3d46;
+  --color-control-active: #ffffff;
+  --color-control-active-text: #16171c;
+  --shadow-control-active: 0 1px 3px rgb(22 23 28 / 12%);
+  --color-round-button: #ffffff;
+  --color-ring-track: #e6e7eb;
+  --color-dot-off: #d5d7dd;
+  --color-header-icon: #3a3d46;
+  --color-icon-hover: #ecedf1;
+  --color-stepper: #ecedf1;
+  --color-text-muted: #3a3d46;
+
+  --color-bar: #d5d7dd;
+  --color-bar-empty: #e6e7eb;
 }

@@ -36,12 +36,12 @@
 
 .actions {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .iconButton {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,10 +50,13 @@
   background: transparent;
   color: var(--color-header-icon);
   cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .iconButton:hover:not(:disabled) {
-  color: var(--color-header-icon-hover);
+  background: var(--color-icon-hover);
 }
 
 .iconButton:disabled {
@@ -86,6 +89,7 @@
 .tab[aria-pressed='true'] {
   background: var(--color-control-active);
   color: var(--color-control-active-text);
+  box-shadow: var(--shadow-control-active);
 }
 
 /* Anel */
@@ -102,10 +106,10 @@
 
 .modeLabel {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .clock {
@@ -139,9 +143,16 @@
   justify-content: center;
   border: 1px solid var(--color-control-border);
   border-radius: 50%;
-  background: var(--color-control);
+  background: var(--color-round-button);
   color: var(--color-control-icon);
   cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.roundButton:hover {
+  background: var(--color-icon-hover);
 }
 
 .mainButton {
@@ -155,7 +166,7 @@
   border: 0;
   border-radius: var(--radius-primary-button);
   background: var(--accent);
-  color: var(--color-bg);
+  color: var(--color-on-accent);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -182,7 +193,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-control-border);
+  background: var(--color-dot-off);
 }
 
 .dotDone {

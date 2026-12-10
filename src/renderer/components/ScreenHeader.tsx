@@ -15,7 +15,13 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack: () => v
 
   return (
     <header className={styles.header}>
-      <button className={styles.back} aria-label={t.nav.back} onClick={onBack}>
+      <button
+        className={styles.back}
+        aria-label={t.nav.back}
+        data-tip={t.nav.back}
+        data-tip-align="start"
+        onClick={onBack}
+      >
         <BackIcon />
       </button>
       <h1 className={styles.title}>{title}</h1>

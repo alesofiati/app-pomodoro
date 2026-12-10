@@ -19,6 +19,10 @@ const api: PomodoroApi = {
   stats: {
     get: () => ipcRenderer.invoke(IpcChannel.StatsGet),
   },
+  theme: {
+    get: () => ipcRenderer.invoke(IpcChannel.ThemeGet),
+    onChange: (listener) => subscribe(IpcChannel.ThemeState, listener),
+  },
   window: {
     setBadge: (open) => ipcRenderer.send(IpcChannel.WindowBadge, open),
     badgeHover: (expanded) => ipcRenderer.send(IpcChannel.WindowBadgeHover, expanded),

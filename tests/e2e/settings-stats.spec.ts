@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { launchApp, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
@@ -43,6 +43,47 @@ test('configurações são salvas na hora, aplicadas ao timer e mantidas ao reab
   }
 })
 
+test('tema: claro e escuro mudam as cores, a escolha fica salva e o badge segue escuro', async () => {
+  const data = tempUserData()
+  const bg = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  let { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    await expect(win.getByRole('radio', { name: 'Sistema' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+
+    await win.getByRole('radio', { name: 'Claro' }).click()
+    await expect(win.getByRole('radio', { name: 'Claro' })).toHaveAttribute('aria-checked', 'true')
+    await expect.poll(() => bg(win)).toBe('rgb(247, 247, 249)')
+    expect(await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource)).toBe('light')
+
+    await win.getByRole('radio', { name: 'Escuro' }).click()
+    await expect.poll(() => bg(win)).toBe('rgb(22, 23, 28)')
+    await win.getByRole('radio', { name: 'Claro' }).click()
+  } finally {
+    await app.close()
+  }
+
+  ;({ app, win } = await launchApp(data.dir))
+  try {
+    await expect.poll(() => bg(win)).toBe('rgb(247, 247, 249)')
+    await win.getByRole('button', btn('Modo badge')).click()
+    const badge =
+      app.windows().find((w) => w.url().endsWith('#badge')) ??
+      (await app.waitForEvent('window', { predicate: (w) => w.url().endsWith('#badge') }))
+    await expect(badge.getByTestId('badge')).toBeVisible()
+    const pill = await badge
+      .getByTestId('badge')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(pill).toBe('rgb(22, 23, 28)')
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
 test('etapa em andamento mantém o tempo quando o foco muda', async () => {
   const data = tempUserData()
   const { app, win } = await launchApp(data.dir)
@@ -50,7 +91,7 @@ test('etapa em andamento mantém o tempo quando o foco muda', async () => {
     await win.getByRole('button', btn('Iniciar')).click()
     await win.getByRole('button', btn('Configurações')).click()
     await win.getByRole('button', btn('Diminuir foco')).click()
-    await win.getByRole('button', btn('Voltar')).click()
+    await win.getByRole('button', btn('Voltar ao timer')).click()
     await expect(win.getByTestId('clock')).toHaveText(/^24:\d\d$/)
     await win.getByRole('button', btn('Reiniciar')).click()
     await expect(win.getByTestId('clock')).toHaveText('24:00')

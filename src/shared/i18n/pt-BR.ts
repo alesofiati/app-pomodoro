@@ -1,4 +1,4 @@
-import type { TimerMode } from '../constants'
+import type { Theme, TimerMode } from '../constants'
 
 /** Todos os textos de interface (telas e notificações). Nunca escreva texto solto no JSX. */
 export const ptBR = {
@@ -17,6 +17,13 @@ export const ptBR = {
     cycleProgress: (n: number, total: number) => `Progresso do ciclo: ${n} de ${total}`,
     modeTabs: 'Modo do timer',
   },
+  /** Dicas ao passar o mouse, com o atalho de teclado. */
+  tips: {
+    start: 'Iniciar (Espaço)',
+    pause: 'Pausar (Espaço)',
+    reset: 'Reiniciar (R)',
+    skip: 'Pular etapa (S)',
+  },
   header: {
     badge: 'Modo badge',
     stats: 'Estatísticas',
@@ -28,11 +35,14 @@ export const ptBR = {
     focusTime: 'Tempo focado',
   },
   nav: {
-    back: 'Voltar',
+    back: 'Voltar ao timer',
   },
   settings: {
     title: 'Configurações',
     timesSection: 'Tempos',
+    appearanceSection: 'Aparência',
+    theme: 'Tema',
+    themes: { dark: 'Escuro', light: 'Claro', system: 'Sistema' } satisfies Record<Theme, string>,
     behaviorSection: 'Comportamento',
     decrease: (label: string) => `Diminuir ${label.toLowerCase()}`,
     increase: (label: string) => `Aumentar ${label.toLowerCase()}`,

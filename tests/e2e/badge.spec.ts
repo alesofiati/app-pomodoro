@@ -168,7 +168,7 @@ test('arrastar a pílula move a janela e a posição fica salva', async () => {
   const data = tempUserData()
   const { app, win } = await launchApp(data.dir)
   const badgeBounds = async () => (await windowsInfo(app)).find((w) => w.badge)?.bounds
-  let anchor = { x: 0, y: 0 }
+  let anchor: { x: number; y: number } | undefined
   try {
     await win.getByRole('button', btn('Modo badge')).click()
     const badge = await badgeWindow(app)

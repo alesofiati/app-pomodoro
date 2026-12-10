@@ -28,16 +28,17 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 
 ## Modo badge
 
-| Item                                                                                         | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
-| -------------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
-| Abre ao iniciar o foco e a janela principal sai da frente                                    |        |                |            |      |         |
-| Fundo transparente fora da pílula (sem retângulo preto)                                      |        |                |            |      |         |
-| Fica por cima de outras janelas, inclusive em tela cheia no Windows                          |        |                |            |      |         |
-| Arrastar pela alça funciona                                                                  |        |                |            |      |         |
-| Volta à mesma posição depois de reiniciar o app (não vale no Wayland)                        |        | n/a            |            |      |         |
-| Passar o mouse expande e mostra os controles; perto da borda direita expande para a esquerda |        |                |            |      |         |
-| Estados: pausado (tracejado, cinza) e último minuto (borda acesa)                            |        |                |            |      |         |
-| "Abrir janela completa" e fechar o badge trazem a janela principal                           |        |                |            |      |         |
+| Item                                                                                          | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| --------------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Abre ao iniciar o foco e a janela principal some (nem na barra de tarefas)                    |        |                |            |      |         |
+| Fundo transparente fora da pílula (sem retângulo preto)                                       |        |                |            |      |         |
+| Fica por cima de outras janelas, inclusive em tela cheia no Windows                           |        |                |            |      |         |
+| Arrastar pela alça funciona                                                                   |        |                |            |      |         |
+| Volta à mesma posição depois de reiniciar o app (não vale no Wayland)                         |        | n/a            |            |      |         |
+| Controles sempre à mostra; passar o mouse não muda o tamanho nem some o ponteiro              |        |                |            |      |         |
+| Estados: pausado (tracejado, cinza) e último minuto (borda acesa)                             |        |                |            |      |         |
+| "Abrir janela completa" e fechar o badge trazem a janela principal                            |        |                |            |      |         |
+| Com o badge aberto, "Mostrar" na bandeja ou abrir o app de novo fecha o badge e traz a janela |        |                |            |      |         |
 
 ## Bandeja e barra de tarefas
 
@@ -48,7 +49,7 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 | Menu: Mostrar, Iniciar/Pausar, Pular, Modo badge, Exportar backup, Sair |        |                |            |      |         |
 | "Exportar backup…" salva um arquivo .db que abre num leitor de SQLite   |        |                |            |      |         |
 | Fechar a janela com "Fechar para a bandeja" ligado só esconde           |        |                |            |      |         |
-| Progresso no ícone da barra de tarefas durante uma etapa (Windows, KDE) |        | n/a            | n/a        | n/a  |         |
+| Progresso no ícone da barra de tarefas fora do badge (Windows, KDE)     |        | n/a            | n/a        | n/a  |         |
 
 ## Dados
 

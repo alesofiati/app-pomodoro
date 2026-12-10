@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test } from '@playwright/test'
-import { launchApp, tempUserData } from './helpers'
+import { launchApp, seedSettings, tempUserData } from './helpers'
 
 test('abre a janela principal com a ponte segura', async () => {
   const data = tempUserData()
@@ -61,6 +61,8 @@ test('mostra o resumo do dia a partir do banco', async () => {
 
 test('iniciar, pausar, reiniciar, trocar de modo e pular', async () => {
   const data = tempUserData()
+  // Teste do timer na janela principal: com o badge, ela fica escondida.
+  await seedSettings(data.dir, { badgeOnFocusStart: false })
   const { app, win } = await launchApp(data.dir)
   const clock = win.getByTestId('clock')
   try {
@@ -104,6 +106,8 @@ test('iniciar, pausar, reiniciar, trocar de modo e pular', async () => {
 
 test('atalhos: Espaço inicia e pausa, R reinicia, S pula', async () => {
   const data = tempUserData()
+  // Teste do timer na janela principal: com o badge, ela fica escondida.
+  await seedSettings(data.dir, { badgeOnFocusStart: false })
   const { app, win } = await launchApp(data.dir)
   const clock = win.getByTestId('clock')
   try {

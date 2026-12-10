@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test, type Page } from '@playwright/test'
-import { launchApp, tempUserData } from './helpers'
+import { launchApp, seedSettings, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
 
@@ -86,6 +86,8 @@ test('tema: claro e escuro mudam as cores, a escolha fica salva e o badge segue 
 
 test('etapa em andamento mantém o tempo quando o foco muda', async () => {
   const data = tempUserData()
+  // Teste na janela principal: com o badge, ela fica escondida.
+  await seedSettings(data.dir, { badgeOnFocusStart: false })
   const { app, win } = await launchApp(data.dir)
   try {
     await win.getByRole('button', btn('Iniciar')).click()

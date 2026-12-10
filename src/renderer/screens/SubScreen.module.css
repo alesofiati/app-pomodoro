@@ -24,3 +24,60 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
+
+/* Configurações cresceram (Aparência): o conteúdo rola, o cabeçalho fica. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -22px;
+  padding: 0 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Escolha de tema: mesmo desenho das abas de modo do timer. */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-card);
+  background: var(--color-control);
+}
+
+.segment {
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segment[aria-checked='true'] {
+  background: var(--color-control-active);
+  color: var(--color-control-active-text);
+  box-shadow: var(--shadow-control-active);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Barra de rolagem fina, nas cores do tema. */
+.scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--color-control-border);
+}
+
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, powerMonitor } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, powerMonitor } from 'electron'
 import type Database from 'better-sqlite3'
 import { APP_ID, APP_NAME, DB_FILE_NAME } from '@shared/constants'
 import { t } from '@shared/i18n/pt-BR'
@@ -9,6 +9,7 @@ import {
   parseBadgeDrag,
   parseTimerCommand,
   type AppInfo,
+  type ActiveTheme,
   type StageEndedEvent,
   type StatsSummary,
 } from '@shared/ipc'
@@ -111,6 +112,9 @@ function start(): void {
     if (cmd) timer?.command(cmd)
   })
   ipcMain.handle(IpcChannel.TimerGet, () => timer?.snapshot())
+  ipcMain.handle(IpcChannel.ThemeGet, (): ActiveTheme => activeTheme())
+  // Muda com a configuração (themeSource) ou com o sistema, no tema "Sistema".
+  nativeTheme.on('updated', () => broadcast(IpcChannel.ThemeState, activeTheme()))
   ipcMain.handle(IpcChannel.StatsGet, (): StatsSummary => {
     return buildStats(sessionsRepo, localDate(Date.now()))
   })
@@ -120,6 +124,8 @@ function start(): void {
     settings = settingsRepo.set(patch)
     timer?.settingsChanged()
     windows?.applySettings(settings)
+    // 'updated' nem sempre dispara ao trocar themeSource: avisa daqui também.
+    broadcast(IpcChannel.ThemeState, activeTheme())
     return settings
   })
   ipcMain.on(IpcChannel.WindowBadge, (_event, open: unknown) => {
@@ -134,6 +140,8 @@ function start(): void {
     if (drag) windows?.dragBadge(drag)
   })
 
+  // Antes de criar a janela, para ela já nascer com o fundo do tema certo.
+  windows.applyTheme(settings)
   windows.createMain()
 }
 
@@ -182,6 +190,11 @@ async function exportBackup(): Promise<void> {
   } catch {
     notify(filePath, t.backup.failed)
   }
+}
+
+/** Tema em uso: themeSource já aplicado, ou o do sistema em "Sistema". */
+function activeTheme(): ActiveTheme {
+  return nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
 }
 
 function broadcast(channel: string, payload: unknown): void {

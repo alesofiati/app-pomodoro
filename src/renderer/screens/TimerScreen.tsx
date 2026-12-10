@@ -19,6 +19,8 @@ import styles from './TimerScreen.module.css'
 
 const accentOf = (mode: TimerMode) =>
   mode === 'focus' ? 'var(--color-focus)' : 'var(--color-break)'
+const accentTextOf = (mode: TimerMode) =>
+  mode === 'focus' ? 'var(--color-focus-text)' : 'var(--color-break-text)'
 
 interface TimerScreenProps {
   state: TimerSnapshot
@@ -34,7 +36,13 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
   const accent = accentOf(state.mode)
 
   return (
-    <main className={styles.screen} style={{ ['--accent' as string]: accent }}>
+    <main
+      className={styles.screen}
+      style={{
+        ['--accent' as string]: accent,
+        ['--accent-text' as string]: accentTextOf(state.mode),
+      }}
+    >
       <header className={styles.header}>
         <div className={styles.brand}>
           <span className={styles.brandDot} aria-hidden="true" />
@@ -44,6 +52,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
           <button
             className={styles.iconButton}
             aria-label={t.header.badge}
+            data-tip={t.header.badge}
             onClick={() => window.pomodoro.window.setBadge(true)}
           >
             <BadgeIcon />
@@ -51,6 +60,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
           <button
             className={styles.iconButton}
             aria-label={t.header.stats}
+            data-tip={t.header.stats}
             onClick={() => onNavigate('stats')}
           >
             <StatsIcon />
@@ -58,6 +68,8 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
           <button
             className={styles.iconButton}
             aria-label={t.header.settings}
+            data-tip={t.header.settings}
+            data-tip-align="end"
             onClick={() => onNavigate('settings')}
           >
             <SettingsIcon />
@@ -101,12 +113,16 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
         <button
           className={styles.roundButton}
           aria-label={t.timer.reset}
+          data-tip={t.tips.reset}
           onClick={() => command({ type: 'reset' })}
         >
           <ResetIcon />
         </button>
         <button
           className={styles.mainButton}
+          // aria-label fixo: senão o texto da dica (::after) entra no nome do botão.
+          aria-label={running ? t.timer.pause : t.timer.start}
+          data-tip={running ? t.tips.pause : t.tips.start}
           onClick={() => command({ type: running ? 'pause' : 'start' })}
         >
           {running ? <PauseIcon /> : <PlayIcon />}
@@ -115,6 +131,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
         <button
           className={styles.roundButton}
           aria-label={t.timer.skip}
+          data-tip={t.tips.skip}
           onClick={() => command({ type: 'skip' })}
         >
           <SkipIcon />

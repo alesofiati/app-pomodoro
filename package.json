@@ -1,7 +1,7 @@
 {
   "name": "pomodoro",
   "productName": "Pomodoro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "App de Pomodoro para desktop, offline, com modo badge flutuante",
   "author": {

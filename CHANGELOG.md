@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.2.0] - 2026-12-09
+
+### Adicionado
+
+- Tema claro e escolha de tema em Configurações (Escuro, Claro ou Sistema). O badge continua escuro.
+- Dicas ao passar o mouse nos botões de ícone, com o atalho de teclado (ex.: "Reiniciar (R)").
+
+### Alterado
+
+- Botões de ícone do cabeçalho com fundo ao passar o mouse, como no canvas; Configurações rolam.
+
 ## [0.1.0] - 2026-12-09
 
 Primeira versão: o MVP da proposta técnica.

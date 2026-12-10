@@ -1,4 +1,4 @@
-import { SETTINGS_LIMITS } from './constants'
+import { SETTINGS_LIMITS, THEMES, type Theme } from './constants'
 
 export interface Settings {
   focusMin: number
@@ -11,6 +11,7 @@ export interface Settings {
   sound: boolean
   alwaysOnTop: boolean
   closeToTray: boolean
+  theme: Theme
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -24,14 +25,15 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   sound: true,
   alwaysOnTop: false,
   closeToTray: true,
+  theme: 'system',
 }
 
 type NumberKey = keyof typeof SETTINGS_LIMITS
-type BooleanKey = Exclude<keyof Settings, NumberKey>
+type BooleanKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
 
 const NUMBER_KEYS = Object.keys(SETTINGS_LIMITS) as NumberKey[]
 const BOOLEAN_KEYS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
-  (k): k is BooleanKey => !(k in SETTINGS_LIMITS),
+  (k): k is BooleanKey => typeof DEFAULT_SETTINGS[k] === 'boolean',
 )
 
 /**
@@ -52,6 +54,8 @@ export function sanitizeSettings(input: unknown): Partial<Settings> {
     const value = raw[key]
     if (typeof value === 'boolean') out[key] = value
   }
+  const theme = raw['theme']
+  if ((THEMES as readonly unknown[]).includes(theme)) out.theme = theme as Theme
   return out
 }
 

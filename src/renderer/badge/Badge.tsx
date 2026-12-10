@@ -24,6 +24,11 @@ export function Badge({ state }: { state: TimerSnapshot }) {
   const view = badgeView(state)
   const { command } = window.pomodoro.timer
   const running = state.status === 'running'
+  const toggleLabel = running
+    ? t.badge.pause
+    : state.status === 'paused'
+      ? t.badge.resume
+      : t.badge.start
 
   // Arraste: a tela só avisa as fases; o principal lê o cursor do sistema.
   const dragPointer = useRef<number | null>(null)
@@ -84,11 +89,11 @@ export function Badge({ state }: { state: TimerSnapshot }) {
         <span className={styles.label}>{view.label}</span>
       </div>
       <div className={styles.controls}>
+        {/* Dicas pelo title nativo: a janela do badge é baixa demais para a dica do canvas. */}
         <button
           className={styles.control}
-          aria-label={
-            running ? t.badge.pause : state.status === 'paused' ? t.badge.resume : t.badge.start
-          }
+          aria-label={toggleLabel}
+          title={toggleLabel}
           onClick={() => command({ type: running ? 'pause' : 'start' })}
         >
           {running ? <SmallPauseIcon /> : <SmallPlayIcon />}
@@ -96,6 +101,7 @@ export function Badge({ state }: { state: TimerSnapshot }) {
         <button
           className={styles.control}
           aria-label={t.badge.skip}
+          title={t.badge.skip}
           onClick={() => command({ type: 'skip' })}
         >
           <SmallSkipIcon />
@@ -103,6 +109,7 @@ export function Badge({ state }: { state: TimerSnapshot }) {
         <button
           className={styles.control}
           aria-label={t.badge.open}
+          title={t.badge.open}
           onClick={() => window.pomodoro.window.setBadge(false)}
         >
           <ExpandIcon />

@@ -46,7 +46,7 @@
   font-weight: 600;
   font-size: 48px;
   line-height: 1.05;
-  color: var(--color-focus);
+  color: var(--color-focus-text);
 }
 
 .todayCaption {
@@ -131,6 +131,6 @@
 }
 
 .weekdayToday {
-  color: var(--color-focus);
+  color: var(--color-focus-text);
   font-weight: 600;
 }

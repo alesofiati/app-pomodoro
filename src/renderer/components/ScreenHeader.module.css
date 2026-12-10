@@ -6,9 +6,9 @@
 }
 
 .back {
-  width: 44px;
-  height: 44px;
-  margin-left: -12px;
+  width: 40px;
+  height: 40px;
+  margin-left: -10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,10 +17,11 @@
   background: transparent;
   color: var(--color-header-icon);
   cursor: pointer;
+  transition: background 0.15s;
 }
 
 .back:hover {
-  color: var(--color-header-icon-hover);
+  background: var(--color-icon-hover);
 }
 
 .back:focus-visible {

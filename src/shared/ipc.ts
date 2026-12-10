@@ -25,8 +25,6 @@ export const IpcChannel = {
   SettingsSet: 'settings:set',
   /** tela → principal: abrir ou fechar o modo badge. */
   WindowBadge: 'window:badge',
-  /** badge → principal: expandir ou recolher a pílula. */
-  WindowBadgeHover: 'window:badge-hover',
   /** badge → principal: arrastar a pílula (início, deslocamento, fim). */
   WindowBadgeDrag: 'window:badge-drag',
   /** tela → principal: tema em uso agora (escuro ou claro). */
@@ -93,8 +91,6 @@ export interface PomodoroApi {
   window: {
     /** Abre o badge (e tira a janela principal da frente) ou fecha e volta à principal. */
     setBadge(open: boolean): void
-    /** O mouse entrou ou saiu da pílula. */
-    badgeHover(expanded: boolean): void
     /** Arraste do badge: início, cada movimento do ponteiro e fim. */
     badgeDrag(event: BadgeDragEvent): void
   }

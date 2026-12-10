@@ -11,7 +11,6 @@ export interface Rect {
 export const BADGE_SIZE = {
   width: BADGE_WINDOW.width + BADGE_MARGIN * 2,
   height: BADGE_WINDOW.height + BADGE_MARGIN * 2,
-  expandedWidth: BADGE_WINDOW.expandedWidth + BADGE_MARGIN * 2,
 }
 
 /** Canto superior direito da área útil, com uma folga. */
@@ -22,25 +21,21 @@ export function defaultBadgePosition(workArea: Rect): { x: number; y: number } {
   }
 }
 
-/** A posição salva ainda cai dentro de alguma tela? (o monitor pode ter sido desligado) */
-export function isOnScreen(pos: { x: number; y: number }, workAreas: Rect[]): boolean {
-  return workAreas.some(
-    (a) =>
-      pos.x >= a.x &&
-      pos.y >= a.y &&
-      pos.x + BADGE_SIZE.width <= a.x + a.width &&
-      pos.y + BADGE_SIZE.height <= a.y + a.height,
-  )
-}
-
 /**
- * Limites da janela ao expandir ou recolher. A pílula cresce para a direita;
- * se não couber na tela, cresce para a esquerda e volta ao lugar ao recolher.
- * `anchorX` é o x da pílula recolhida.
+ * Onde reabrir o badge a partir da posição salva. A tela é a que contém o canto
+ * superior esquerdo; se a pílula passar da borda, é puxada para dentro dela.
+ * Devolve null se o canto não cai em tela nenhuma (o monitor pode ter sido desligado).
  */
-export function badgeBounds(anchorX: number, y: number, expanded: boolean, workArea: Rect): Rect {
-  const width = expanded ? BADGE_SIZE.expandedWidth : BADGE_SIZE.width
-  const right = workArea.x + workArea.width
-  const x = expanded && anchorX + width > right ? Math.max(workArea.x, right - width) : anchorX
-  return { x, y, width, height: BADGE_SIZE.height }
+export function fitOnScreen(
+  pos: { x: number; y: number },
+  workAreas: Rect[],
+): { x: number; y: number } | null {
+  const a = workAreas.find(
+    (r) => pos.x >= r.x && pos.y >= r.y && pos.x < r.x + r.width && pos.y < r.y + r.height,
+  )
+  if (!a) return null
+  return {
+    x: Math.max(a.x, Math.min(pos.x, a.x + a.width - BADGE_SIZE.width)),
+    y: Math.max(a.y, Math.min(pos.y, a.y + a.height - BADGE_SIZE.height)),
+  }
 }

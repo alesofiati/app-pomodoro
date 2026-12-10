@@ -4,8 +4,11 @@ export const APP_NAME = 'Pomodoro'
 export const DB_FILE_NAME = 'pomodoro.db'
 
 export const MAIN_WINDOW = { width: 380, height: 640 } as const
-/** Pílula do badge: 200×52 recolhida, ~330 de largura com os controles. */
-export const BADGE_WINDOW = { width: 200, height: 52, expandedWidth: 332 } as const
+/**
+ * Pílula do badge, sempre com os controles à mostra. Não muda de tamanho com
+ * o mouse: redimensionar a janela sob o cursor fazia o ponteiro sumir.
+ */
+export const BADGE_WINDOW = { width: 332, height: 52 } as const
 /** Margem transparente em volta da pílula, para a borda acesa do último minuto. */
 export const BADGE_MARGIN = 6
 /** Nos últimos segundos, o badge acende a borda. */

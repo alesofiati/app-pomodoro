@@ -59,14 +59,18 @@ test('botão do cabeçalho abre o badge, sempre no topo, e "abrir janela complet
 
     await expect.poll(async () => (await windowsInfo(app)).find((w) => w.badge)?.onTop).toBe(true)
     const info = (await windowsInfo(app)).find((w) => w.badge)
-    expect(info?.bounds).toMatchObject({ width: 212, height: 64 })
+    expect(info?.bounds).toMatchObject({ width: 344, height: 64 })
 
-    // Passar o mouse expande a pílula e mostra os controles.
-    await badge.getByTestId('badge').hover()
-    await expect
-      .poll(async () => (await windowsInfo(app)).find((w) => w.badge)?.bounds.width)
-      .toBe(344)
+    // Controles à mostra sem passar o mouse.
     await expect(badge.getByRole('button', btn('Pular etapa'))).toBeVisible()
+    await expect(badge.getByRole('button', btn('Pausar'))).toBeHidden()
+    await expect(badge.getByRole('button', btn('Iniciar'))).toBeVisible()
+
+    // Bug: o mouse em cima redimensionava a janela sob o cursor e o ponteiro sumia.
+    // Agora passar o mouse não muda a janela.
+    await badge.getByTestId('badge').hover()
+    await badge.mouse.move(5, 5)
+    expect((await windowsInfo(app)).find((w) => w.badge)?.bounds).toEqual(info?.bounds)
 
     await clickAndWaitClose(badge, badge.getByRole('button', btn('Abrir janela completa')))
     // Restaurar a janela leva um instante no X11: espera em vez de ler uma vez.
@@ -90,7 +94,6 @@ test('iniciar o foco vira badge; controles do badge comandam o timer', async () 
     const badge = await badgeWindow(app)
     await expect(badge.getByTestId('badge-clock')).toHaveText(/^24:\d\d$/)
 
-    await badge.getByTestId('badge').hover()
     await badge.getByRole('button', btn('Pausar')).click()
     await expect(badge.getByText('Pausado', { exact: true })).toBeVisible()
     await expect(win.getByRole('button', btn('Iniciar'))).toBeVisible()
@@ -178,18 +181,12 @@ test('arrastar a pílula move a janela e a posição fica salva', async () => {
     const badge = await badgeWindow(app)
     // Espera o X11 posicionar a janela antes de ler a posição inicial.
     await expect.poll(async () => (await badgeBounds())?.x ?? -1).toBeGreaterThanOrEqual(0)
-    const collapsed = await badgeBounds()
-    if (!collapsed) throw new Error('badge sem janela')
+    const start = await badgeBounds()
+    if (!start) throw new Error('badge sem janela')
 
-    // Como uma pessoa: o mouse chega à pílula, ela expande, e só então arrasta.
     const box = await badge.getByTestId('badge-clock').boundingBox()
     if (!box) throw new Error('relógio sem posição')
-    // Expandida, a janela cresce para a direita ou, sem espaço, para a esquerda.
-    const area = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea)
-    const expandedX = Math.min(collapsed.x, area.x + area.width - 344)
     await badge.mouse.move(box.x + 5, box.y + 5)
-    await expect.poll(badgeBounds).toMatchObject({ x: expandedX, width: 344 })
-    const expanded = { x: expandedX, y: collapsed.y }
 
     // O mouse simulado não move o cursor do sistema: no início do arraste o
     // cursor está em (500, 300); depois, 100 px para a esquerda e 80 para baixo.
@@ -201,23 +198,8 @@ test('arrastar a pílula move a janela e a posição fica salva', async () => {
     for (let i = 1; i <= 6; i++) await badge.mouse.move(box.x + 5 + i, box.y + 5)
     await badge.mouse.up()
 
-    // A pílula andou 100 px para a esquerda e 80 para baixo. Ao liberar a captura,
-    // o Chromium pode avisar que o mouse saiu e a pílula recolhe: os dois valem.
-    anchor = { x: collapsed.x - 100, y: collapsed.y + 80 }
-    const moved = [
-      { x: expanded.x - 100, y: anchor.y, width: 344 },
-      { x: anchor.x, y: anchor.y, width: 212 },
-      // Recolheu e expandiu de novo a partir da nova posição (perto da borda, para a esquerda).
-      { x: Math.min(anchor.x, area.x + area.width - 344), y: anchor.y, width: 344 },
-    ]
-    await expect
-      .poll(async () => {
-        const b = await badgeBounds()
-        if (process.env['DEBUG_DRAG'])
-          console.log('DRAG', JSON.stringify({ b, collapsed, expanded }))
-        return moved.some((m) => m.x === b?.x && m.y === b.y && m.width === b.width)
-      })
-      .toBe(true)
+    anchor = { x: start.x - 100, y: start.y + 80 }
+    await expect.poll(badgeBounds).toEqual({ ...anchor, width: 344, height: 64 })
   } finally {
     await app.close()
   }
@@ -226,6 +208,5 @@ test('arrastar a pílula move a janela e a posição fica salva', async () => {
   const saved = db.prepare("SELECT x, y FROM window_state WHERE name = 'badge'").get()
   db.close()
   data.cleanup()
-  // Salva a posição da pílula recolhida, mesmo tendo arrastado expandida.
   expect(saved).toEqual(anchor)
 })

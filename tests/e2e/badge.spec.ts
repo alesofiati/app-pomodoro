@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { clickAndWaitClose, launchApp, tempUserData } from './helpers'
+import { clickAndWaitClose, launchApp, seedSettings, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
 
@@ -26,36 +26,19 @@ function windowsInfo(app: ElectronApplication) {
   )
 }
 
-async function seedSettings(dir: string, values: Record<string, unknown>) {
-  const first = await launchApp(dir)
-  await first.app.close()
-  const db = new Database(join(dir, 'pomodoro.db'))
-  const insert = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
-  for (const [k, v] of Object.entries(values)) insert.run(k, JSON.stringify(v))
-  db.close()
-}
-
 test('botão do cabeçalho abre o badge, sempre no topo, e "abrir janela completa" volta', async () => {
   const data = tempUserData()
   const { app, win } = await launchApp(data.dir)
   try {
-    // O WSLg ignora minimize(); então confere que o app pediu para minimizar.
-    await app.evaluate(({ BrowserWindow }) => {
-      const g = globalThis as unknown as { minimized: number }
-      g.minimized = 0
-      const original = BrowserWindow.prototype.minimize
-      BrowserWindow.prototype.minimize = function (this: Electron.BrowserWindow) {
-        g.minimized++
-        return original.call(this)
-      }
-    })
     await win.getByRole('button', btn('Modo badge')).click()
     const badge = await badgeWindow(app)
     await expect(badge.getByTestId('badge-clock')).toHaveText('25:00')
     await expect(badge.getByText('Foco', { exact: true })).toBeVisible()
-    expect(
-      await app.evaluate(() => (globalThis as unknown as { minimized: number }).minimized),
-    ).toBe(1)
+    // Bug: a principal só era minimizada e continuava na barra de tarefas.
+    // No badge, só o badge fica aberto.
+    await expect
+      .poll(async () => (await windowsInfo(app)).filter((w) => w.visible).map((w) => w.badge))
+      .toEqual([true])
 
     await expect.poll(async () => (await windowsInfo(app)).find((w) => w.badge)?.onTop).toBe(true)
     const info = (await windowsInfo(app)).find((w) => w.badge)
@@ -74,6 +57,32 @@ test('botão do cabeçalho abre o badge, sempre no topo, e "abrir janela complet
 
     await clickAndWaitClose(badge, badge.getByRole('button', btn('Abrir janela completa')))
     // Restaurar a janela leva um instante no X11: espera em vez de ler uma vez.
+    await expect
+      .poll(async () => {
+        const all = await windowsInfo(app)
+        return all.length === 1 ? all[0] : all.length
+      })
+      .toMatchObject({ badge: false, visible: true, minimized: false })
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
+test('abrir o app de novo com o badge aberto volta para a janela completa, sem o badge', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Modo badge')).click()
+    await badgeWindow(app)
+    await expect
+      .poll(async () => (await windowsInfo(app)).find((w) => !w.badge)?.visible)
+      .toBe(false)
+
+    // Segunda abertura do app (requestSingleInstanceLock repassa para esta instância).
+    await app.evaluate(({ app: electronApp }) => {
+      electronApp.emit('second-instance')
+    })
     await expect
       .poll(async () => {
         const all = await windowsInfo(app)
@@ -163,7 +172,9 @@ test('fechar para a bandeja esconde a janela em vez de encerrar', async () => {
     // Espera a janela aparecer de fato (no X11 o show é assíncrono) antes de fechar.
     await expect.poll(async () => (await windowsInfo(app))[0]?.visible).toBe(true)
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close())
-    await expect.poll(async () => (await windowsInfo(app))[0]?.visible).toBe(false)
+    await expect
+      .poll(async () => (await windowsInfo(app)).find((w) => !w.badge)?.visible)
+      .toBe(false)
     expect(await windowsInfo(app)).toHaveLength(1)
   } finally {
     await app.close()

@@ -97,6 +97,12 @@ export class WindowManager {
     return win
   }
 
+  /** A pessoa pediu a janela completa: fecha o badge (se aberto) e mostra a principal. */
+  openFull(): void {
+    this.closeBadge()
+    this.showMain()
+  }
+
   /** Traz a janela principal de volta, de onde estiver (minimizada, escondida). */
   showMain(): void {
     const win = this.main ?? this.createMain()
@@ -176,8 +182,9 @@ export class WindowManager {
     void loadRenderer(win, 'badge')
     this.badge = win
 
-    // A janela principal sai da frente, mas continua na barra de tarefas com o progresso.
-    if (this.main?.isVisible()) this.main.minimize()
+    // No badge, só o badge: a principal some até a pessoa pedir para voltar
+    // ("Abrir janela completa", "Mostrar" na bandeja ou abrir o app de novo).
+    this.main?.hide()
   }
 
   closeBadge(): void {

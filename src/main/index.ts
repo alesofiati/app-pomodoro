@@ -45,8 +45,8 @@ app.setAppUserModelId(APP_ID)
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  // Segunda abertura traz a janela existente (também salva quem ficou sem bandeja).
-  app.on('second-instance', () => windows?.showMain())
+  // Segunda abertura traz a janela completa (também salva quem ficou sem bandeja).
+  app.on('second-instance', () => windows?.openFull())
   app.whenReady().then(start)
   app.on('before-quit', () => {
     if (windows) windows.quitting = true
@@ -152,8 +152,7 @@ function onTrayAction(action: TrayAction): void {
   const snap = timer?.snapshot()
   switch (action) {
     case 'show':
-      windows?.closeBadge()
-      windows?.showMain()
+      windows?.openFull()
       break
     case 'toggle':
       timer?.command({ type: snap?.status === 'running' ? 'pause' : 'start' })

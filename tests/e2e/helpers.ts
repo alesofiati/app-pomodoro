@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import Database from 'better-sqlite3'
 import {
   _electron as electron,
   type ElectronApplication,
@@ -49,4 +50,14 @@ export async function clickAndWaitClose(page: Page, target: Locator): Promise<vo
   await closed
   const err = await click
   if (err && !/has been closed/.test(String(err))) throw err
+}
+
+/** Grava configurações no banco antes de abrir o app (abre e fecha uma vez para criar o banco). */
+export async function seedSettings(dir: string, values: Record<string, unknown>) {
+  const first = await launchApp(dir)
+  await first.app.close()
+  const db = new Database(join(dir, 'pomodoro.db'))
+  const insert = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
+  for (const [k, v] of Object.entries(values)) insert.run(k, JSON.stringify(v))
+  db.close()
 }

@@ -68,7 +68,8 @@ Antes de dizer que uma tarefa está pronta: lint, typecheck e test passando.
   fundo #16171C, superfície #1C1D23, borda #25272F, texto #ECEDF1,
   texto secundário #9A9EAA, foco #FF6B57, pausa #3FCFB0, pausado #6B6F7A.
 - Fontes Inter e Space Grotesk empacotadas em `src/renderer/assets/fonts`.
-- Janela principal 380×640 fixa; badge 200×52 (expande ao passar o mouse).
+- Janela principal 380×640 fixa; badge 332×52 com os controles sempre à mostra
+  (não redimensionar com o mouse: o ponteiro some no Windows/Linux).
 - Textos de interface (telas e notificações) só em `src/shared/i18n/pt-BR.ts`,
   nunca soltos no JSX.
 - Ícones em SVG inline com `currentColor`. Sem emoji.

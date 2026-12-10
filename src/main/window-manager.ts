@@ -4,7 +4,7 @@ import { t } from '@shared/i18n/pt-BR'
 import type { BadgeDragEvent } from '@shared/ipc'
 import type { Settings } from '@shared/settings'
 import type { TimerSnapshot } from '@shared/timer'
-import { BADGE_SIZE, badgeBounds, defaultBadgePosition, isOnScreen } from './badge-geometry'
+import { BADGE_SIZE, defaultBadgePosition, fitOnScreen } from './badge-geometry'
 import type { WindowStateRepo } from './db/window-state-repo'
 import { createSecureWindow, loadRenderer } from './windows'
 
@@ -41,12 +41,9 @@ export class WindowManager {
   /** Ligado por Sair: deixa a janela principal fechar de verdade. */
   quitting = false
 
-  /** x da pílula recolhida; expandida para a esquerda, a janela fica antes dele. */
-  private badgeAnchorX = 0
+  /** Posição que o próprio app deu ao badge (no X11 getPosition pode estar atrasado). */
+  private badgeX = 0
   private badgeY = 0
-  /** Quanto a janela expandida andou para a esquerda (0 se cresceu para a direita). */
-  private badgeShift = 0
-  private badgeExpanded = false
   /** Janela e cursor quando o arraste começou; null fora de um arraste. */
   private dragOrigin: { x: number; y: number; cursorX: number; cursorY: number } | null = null
 
@@ -145,10 +142,8 @@ export class WindowManager {
       return
     }
     const pos = this.badgePosition()
-    this.badgeAnchorX = pos.x
+    this.badgeX = pos.x
     this.badgeY = pos.y
-    this.badgeShift = 0
-    this.badgeExpanded = false
 
     const win = createSecureWindow({
       x: pos.x,
@@ -193,31 +188,17 @@ export class WindowManager {
     return !!this.badge && !this.badge.isDestroyed()
   }
 
-  setBadgeExpanded(expanded: boolean): void {
-    const win = this.badge
-    if (!win || win.isDestroyed() || expanded === this.badgeExpanded) return
-    // Durante o arraste a pílula não muda de tamanho.
-    if (this.dragOrigin) return
-    this.badgeExpanded = expanded
-    const area = screen.getDisplayNearestPoint({ x: this.badgeAnchorX, y: this.badgeY }).workArea
-    const bounds = badgeBounds(this.badgeAnchorX, this.badgeY, expanded, area)
-    this.badgeShift = this.badgeAnchorX - bounds.x
-    win.setBounds(bounds)
-  }
-
   /**
    * Arraste feito pelo app (e não por -webkit-app-region): funciona em janela
-   * transparente no Linux e não engole os eventos de mouse do hover.
+   * transparente no Linux e não engole os cliques nos botões.
    * No Wayland o sistema ignora setPosition; não é erro.
    */
   dragBadge(event: BadgeDragEvent): void {
     const win = this.badge
     if (!win || win.isDestroyed()) return
     if (event.phase === 'start') {
-      // Posição que o próprio app deu à janela (getPosition no X11 pode estar atrasado).
-      const x = this.badgeAnchorX - (this.badgeExpanded ? this.badgeShift : 0)
       const cursor = screen.getCursorScreenPoint()
-      this.dragOrigin = { x, y: this.badgeY, cursorX: cursor.x, cursorY: cursor.y }
+      this.dragOrigin = { x: this.badgeX, y: this.badgeY, cursorX: cursor.x, cursorY: cursor.y }
       return
     }
     const origin = this.dragOrigin
@@ -236,15 +217,15 @@ export class WindowManager {
   private badgePosition(): { x: number; y: number } {
     const areas = screen.getAllDisplays().map((d) => d.workArea)
     const saved = this.positions.get('badge')
-    if (saved && isOnScreen(saved, areas)) return saved
+    const fitted = saved ? fitOnScreen(saved, areas) : null
+    if (fitted) return fitted
     return defaultBadgePosition(screen.getPrimaryDisplay().workArea)
   }
 
-  /** Fim do arraste: guarda a âncora (x da pílula recolhida) e salva no banco. */
+  /** Fim do arraste: guarda a posição e salva no banco. */
   private saveBadgePosition(x: number, y: number): void {
-    // Expandida para a esquerda, a âncora fica à direita do x da janela.
-    this.badgeAnchorX = x + (this.badgeExpanded ? this.badgeShift : 0)
+    this.badgeX = x
     this.badgeY = y
-    this.positions.set('badge', { x: this.badgeAnchorX, y })
+    this.positions.set('badge', { x, y })
   }
 }

@@ -132,9 +132,6 @@ function start(): void {
     if (open === true) windows?.openBadge()
     else if (open === false) windows?.closeBadge()
   })
-  ipcMain.on(IpcChannel.WindowBadgeHover, (_event, expanded: unknown) => {
-    if (typeof expanded === 'boolean') windows?.setBadgeExpanded(expanded)
-  })
   ipcMain.on(IpcChannel.WindowBadgeDrag, (_event, input: unknown) => {
     const drag = parseBadgeDrag(input)
     if (drag) windows?.dragBadge(drag)

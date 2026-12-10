@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { badgeView } from '@shared/badge'
 import type { TimerSnapshot } from '@shared/timer'
-import {
-  badgeBounds,
-  BADGE_SIZE,
-  defaultBadgePosition,
-  isOnScreen,
-} from '../../src/main/badge-geometry'
+import { BADGE_SIZE, defaultBadgePosition, fitOnScreen } from '../../src/main/badge-geometry'
 import { appIconScene, rasterize, trayIconScene } from '../../src/main/logo'
 import { trayColor, trayMenu, trayTooltip } from '../../src/main/tray-menu'
 
@@ -63,33 +58,29 @@ describe('badgeView', () => {
 describe('geometria do badge', () => {
   const work = { x: 0, y: 0, width: 1920, height: 1040 }
 
+  it('janela com os controles sempre à mostra: 332×52 mais a margem', () => {
+    expect(BADGE_SIZE).toEqual({ width: 344, height: 64 })
+  })
+
   it('posição padrão no canto superior direito, dentro da tela', () => {
     const pos = defaultBadgePosition(work)
-    expect(isOnScreen(pos, [work])).toBe(true)
+    expect(fitOnScreen(pos, [work])).toEqual(pos)
     expect(pos.y).toBe(24)
   })
 
   it('posição salva fora de qualquer tela é recusada', () => {
-    expect(isOnScreen({ x: 2500, y: 100 }, [work])).toBe(false)
-    expect(
-      isOnScreen({ x: 2500, y: 100 }, [work, { x: 1920, y: 0, width: 1920, height: 1080 }]),
-    ).toBe(true)
+    expect(fitOnScreen({ x: 2500, y: 100 }, [work])).toBeNull()
+    const second = { x: 1920, y: 0, width: 1920, height: 1080 }
+    expect(fitOnScreen({ x: 2500, y: 100 }, [work, second])).toEqual({ x: 2500, y: 100 })
   })
 
-  it('expande para a direita quando cabe', () => {
-    expect(badgeBounds(100, 50, true, work)).toEqual({
-      x: 100,
-      y: 50,
-      width: BADGE_SIZE.expandedWidth,
-      height: BADGE_SIZE.height,
+  // Bug: a pílula recolhida (212 px) salva rente à borda direita não cabe mais
+  // com 344 px; em vez de voltar ao canto padrão, encosta na borda.
+  it('posição salva que passa da borda é puxada para dentro da mesma tela', () => {
+    expect(fitOnScreen({ x: 1700, y: 1000 }, [work])).toEqual({
+      x: work.width - BADGE_SIZE.width,
+      y: work.height - BADGE_SIZE.height,
     })
-  })
-
-  it('perto da borda direita, expande para a esquerda e volta ao recolher', () => {
-    const anchor = work.width - BADGE_SIZE.width - 10
-    const open = badgeBounds(anchor, 50, true, work)
-    expect(open.x + open.width).toBe(work.width)
-    expect(badgeBounds(anchor, 50, false, work).x).toBe(anchor)
   })
 })
 

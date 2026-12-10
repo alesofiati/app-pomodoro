@@ -19,7 +19,7 @@ const TONE_COLOR = {
   paused: 'var(--color-paused)',
 } as const
 
-/** Pílula flutuante: tempo sempre visível; controles ao passar o mouse. */
+/** Pílula flutuante: tempo e controles sempre visíveis. */
 export function Badge({ state }: { state: TimerSnapshot }) {
   const view = badgeView(state)
   const { command } = window.pomodoro.timer
@@ -63,8 +63,6 @@ export function Badge({ state }: { state: TimerSnapshot }) {
     <div
       className={className}
       style={{ ['--tone' as string]: TONE_COLOR[view.tone] }}
-      onMouseEnter={() => window.pomodoro.window.badgeHover(true)}
-      onMouseLeave={() => window.pomodoro.window.badgeHover(false)}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}

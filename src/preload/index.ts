@@ -25,7 +25,6 @@ const api: PomodoroApi = {
   },
   window: {
     setBadge: (open) => ipcRenderer.send(IpcChannel.WindowBadge, open),
-    badgeHover: (expanded) => ipcRenderer.send(IpcChannel.WindowBadgeHover, expanded),
     badgeDrag: (event) => ipcRenderer.send(IpcChannel.WindowBadgeDrag, event),
   },
   settings: {

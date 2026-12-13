@@ -61,3 +61,7 @@ export async function seedSettings(dir: string, values: Record<string, unknown>)
   for (const [k, v] of Object.entries(values)) insert.run(k, JSON.stringify(v))
   db.close()
 }
+
+/** Campo do tempo de foco em Configurações. */
+export const focusField = (page: Page): Locator =>
+  page.getByRole('textbox', { name: 'Foco, em min, de 1 a 90' })

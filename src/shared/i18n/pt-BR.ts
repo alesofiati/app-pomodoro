@@ -66,8 +66,12 @@ export const ptBR = {
     behaviorSection: 'Comportamento',
     decrease: (label: string) => `Diminuir ${label.toLowerCase()}`,
     increase: (label: string) => `Aumentar ${label.toLowerCase()}`,
-    minutes: (n: number) => `${n} min`,
-    cycles: (n: number) => `${n} ciclos`,
+    units: { min: 'min', cycles: 'ciclos' },
+    fieldLabel: (label: string, unit: string, min: number, max: number) =>
+      `${label}, em ${unit}, de ${min} a ${max}`,
+    editingHint: (min: number, max: number, unit: string) =>
+      `De ${min} a ${max} ${unit} · Enter confirma`,
+    clampedHint: (value: number, unit: string) => `Ajustado ao limite: ${value} ${unit}`,
     focusMin: 'Foco',
     shortBreakMin: 'Pausa curta',
     longBreakMin: 'Pausa longa',

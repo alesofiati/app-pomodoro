@@ -1,9 +1,10 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test, type Page } from '@playwright/test'
-import { launchApp, seedSettings, tempUserData } from './helpers'
+import { focusField, launchApp, seedSettings, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
+const timesHint = (page: Page) => page.getByTestId('times-hint')
 
 test('configurações são salvas na hora, aplicadas ao timer e mantidas ao reabrir', async () => {
   const data = tempUserData()
@@ -14,7 +15,7 @@ test('configurações são salvas na hora, aplicadas ao timer e mantidas ao reab
 
     await win.getByRole('button', btn('Aumentar foco')).click()
     await win.getByRole('button', btn('Aumentar foco')).click()
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('27 min')
+    await expect(focusField(win)).toHaveValue('27')
 
     await win.getByRole('switch', { name: 'Tocar som ao terminar' }).uncheck()
     await win.getByRole('switch', { name: 'Manter janela sempre no topo' }).check()
@@ -120,6 +121,90 @@ test('limites: foco não passa de 90 nem fica abaixo de 1', async () => {
       window.pomodoro!.settings.set({ profiles: { study: { focusMin: 500 } } }),
     )
     expect(saved.profiles.study.focusMin).toBe(90)
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
+test('digitar o foco: Enter salva e o timer mostra o novo tempo', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    const field = focusField(win)
+    await field.click()
+    // O valor fica todo selecionado: digitar substitui.
+    await expect(timesHint(win)).toHaveText('De 1 a 90 min · Enter confirma')
+    await win.keyboard.type('50')
+    await win.keyboard.press('Enter')
+    await expect(field).toHaveValue('50')
+    await expect(field).not.toBeFocused()
+    await expect(timesHint(win)).toHaveText('Valores alterados')
+
+    // ↑ / ↓ ajustam o rascunho; sair do campo confirma.
+    await field.focus()
+    await win.keyboard.press('ArrowUp')
+    await win.keyboard.press('ArrowUp')
+    await win.keyboard.press('ArrowDown')
+    await expect(field).toHaveValue('51')
+    await win.getByRole('heading', { name: 'Configurações' }).click()
+    await expect(field).toHaveValue('51')
+
+    await win.getByRole('button', btn('Voltar ao timer')).click()
+    await expect(win.getByTestId('clock')).toHaveText('51:00')
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
+test('digitar fora do limite prende ao limite e a dica avisa', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    const field = focusField(win)
+    await field.click()
+    // Só dígitos e no máximo 2: "120" vira "12"; "99" passa do limite.
+    await win.keyboard.type('120')
+    await expect(field).toHaveValue('12')
+    await win.keyboard.press('Control+A')
+    await win.keyboard.type('a99')
+    await expect(field).toHaveValue('99')
+    await win.keyboard.press('Enter')
+    await expect(field).toHaveValue('90')
+    await expect(timesHint(win)).toHaveText('Ajustado ao limite: 90 min')
+    await expect(win.getByRole('button', btn('Aumentar foco'))).toBeDisabled()
+    const saved = await win.evaluate(() => window.pomodoro!.settings.get())
+    expect(saved.profiles.study.focusMin).toBe(90)
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
+test('Esc cancela a edição e vazio não salva', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    const field = focusField(win)
+    await field.click()
+    await win.keyboard.type('40')
+    await win.keyboard.press('Escape')
+    await expect(field).toHaveValue('25')
+    // O Esc do campo não volta ao timer.
+    await expect(win.getByRole('heading', { name: 'Configurações' })).toBeVisible()
+    await expect(timesHint(win)).toHaveText('Valores padrão do perfil')
+
+    await field.click()
+    await win.keyboard.press('Backspace')
+    await expect(field).toHaveValue('')
+    await win.keyboard.press('Enter')
+    await expect(field).toHaveValue('25')
+    const saved = await win.evaluate(() => window.pomodoro!.settings.get())
+    expect(saved.profiles.study.focusMin).toBe(25)
   } finally {
     await app.close()
     data.cleanup()

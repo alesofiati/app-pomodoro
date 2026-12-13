@@ -47,7 +47,9 @@ export function createSettingsRepo(db: Database.Database) {
           upsert.run({ key, value: JSON.stringify(value) })
         }
         for (const profile of PROFILES) {
-          if (!patchProfiles?.[profile]) continue
+          const changed = patchProfiles?.[profile]
+          // Bloco sem nenhum campo válido: nada mudou nesse perfil.
+          if (!changed || Object.keys(changed).length === 0) continue
           upsert.run({
             key: PROFILE_KEY_PREFIX + profile,
             value: JSON.stringify(merged.profiles[profile]),

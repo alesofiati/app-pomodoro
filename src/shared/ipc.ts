@@ -4,7 +4,7 @@
  * como função nomeada e validado no principal.
  */
 import { PROFILES, TIMER_MODES, type Profile, type TimerMode } from './constants'
-import type { Settings, SettingsPatch } from './settings'
+import { sanitizeSettings, type Settings, type SettingsPatch } from './settings'
 import type { TimerCommand, TimerSnapshot } from './timer'
 
 export const IpcChannel = {
@@ -55,6 +55,16 @@ export interface StageEndedEvent {
   nextMode: TimerMode
   /** Se o som deve tocar, conforme as configurações. */
   playSound: boolean
+}
+
+/**
+ * Valida as configurações vindas das telas. `lastProfile` fica de fora: ele é
+ * do timer (o perfil escolhido no ciclo), gravado só pelo principal.
+ */
+export function parseSettingsPatch(input: unknown): SettingsPatch {
+  const patch = sanitizeSettings(input)
+  delete patch.lastProfile
+  return patch
 }
 
 /** Filtro das estatísticas: todos os perfis ou um só. */

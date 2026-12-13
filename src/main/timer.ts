@@ -71,7 +71,6 @@ export class TimerController {
     const previousProfile = this.state.profile
     const { state, ended } = reduce(this.state, event, settings, this.now())
     this.state = state
-    if (state.profile !== previousProfile) this.deps.onProfileChanged(state.profile)
     const snap = toSnapshot(state, settings)
     if (ended) this.deps.onStageEnded(ended, snap)
     if (!sameSnapshot(this.last, snap)) {
@@ -80,6 +79,8 @@ export class TimerController {
     }
     if (state.status === 'running') this.startTicking()
     else this.stopTicking()
+    // Por último: as telas já têm o estado novo mesmo se lembrar o perfil falhar.
+    if (state.profile !== previousProfile) this.deps.onProfileChanged(state.profile)
   }
 
   private startTicking(): void {

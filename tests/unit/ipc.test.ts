@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { parseBadgeDrag, parseStatsFilter, parseTimerCommand } from '@shared/ipc'
+import {
+  parseBadgeDrag,
+  parseSettingsPatch,
+  parseStatsFilter,
+  parseTimerCommand,
+} from '@shared/ipc'
 
 describe('parseTimerCommand', () => {
   it('aceita os comandos conhecidos', () => {
@@ -48,5 +53,23 @@ describe('parseStatsFilter', () => {
     expect(parseStatsFilter('x')).toBe('all')
     expect(parseStatsFilter(undefined)).toBe('all')
     expect(parseStatsFilter({})).toBe('all')
+  })
+})
+
+describe('parseSettingsPatch', () => {
+  // Revisão: a ponte podia gravar lastProfile, que é do timer (perfil escolhido no ciclo).
+  it('valida o patch e descarta lastProfile vindo das telas', () => {
+    expect(
+      parseSettingsPatch({
+        lastProfile: 'work',
+        sound: false,
+        profiles: { work: { focusMin: 45 }, hack: {} },
+      }),
+    ).toEqual({ sound: false, profiles: { work: { focusMin: 45 } } })
+  })
+
+  it('não quebra com lixo', () => {
+    expect(parseSettingsPatch(null)).toEqual({})
+    expect(parseSettingsPatch('x')).toEqual({})
   })
 })

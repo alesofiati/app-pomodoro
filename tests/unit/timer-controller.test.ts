@@ -120,3 +120,20 @@ describe('TimerController e perfil', () => {
     timer.dispose()
   })
 })
+
+// Revisão: gravar o último perfil acontecia antes de avisar as telas; se a
+// gravação falhasse, o estado novo nunca chegava a elas.
+describe('TimerController: aviso de perfil depois do estado', () => {
+  it('as telas recebem o perfil novo antes de onProfileChanged', () => {
+    const calls: string[] = []
+    const timer = new TimerController({
+      settings: () => settings,
+      initialProfile: 'study',
+      onChange: (s) => calls.push(`state:${s.profile}`),
+      onStageEnded: () => undefined,
+      onProfileChanged: (p) => calls.push(`profile:${p}`),
+    })
+    timer.command({ type: 'setProfile', profile: 'work' })
+    expect(calls).toEqual(['state:work', 'profile:work'])
+  })
+})

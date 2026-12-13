@@ -54,6 +54,13 @@ describe('settings repo', () => {
     expect(result.profiles.study).toEqual(PROFILE_DEFAULTS.study)
   })
 
+  // Revisão: um bloco vazio gravava os padrões de um perfil que ninguém alterou.
+  it('patch de perfil sem nenhum campo válido não grava nada', () => {
+    const repo = createSettingsRepo(db)
+    repo.set({ profiles: { work: null, study: { focusMin: 'x' } } })
+    expect(db.prepare('SELECT key FROM settings').pluck().all()).toEqual([])
+  })
+
   it('perfil salvo pela metade completa com os padrões dele', () => {
     db.prepare(
       `INSERT INTO settings (key, value) VALUES ('profile.study', '{"focusMin":30}')`,

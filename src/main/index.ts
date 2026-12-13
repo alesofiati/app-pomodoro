@@ -7,6 +7,7 @@ import { localDate } from '@shared/format'
 import {
   IpcChannel,
   parseBadgeDrag,
+  parseSettingsPatch,
   parseStatsFilter,
   parseTimerCommand,
   type AppInfo,
@@ -86,7 +87,12 @@ function start(): void {
     initialProfile: settings.lastProfile,
     // Lembra o perfil já na escolha, para a sugestão valer mesmo se o app fechar.
     onProfileChanged: (lastProfile) => {
-      settings = settingsRepo.set({ lastProfile })
+      try {
+        settings = settingsRepo.set({ lastProfile })
+      } catch (err) {
+        // Só a sugestão do próximo ciclo se perde; o timer segue com o perfil escolhido.
+        console.error('Não foi possível lembrar o último perfil', err)
+      }
     },
     onChange: (snapshot) => {
       broadcast(IpcChannel.TimerState, snapshot)
@@ -133,8 +139,8 @@ function start(): void {
   })
   ipcMain.handle(IpcChannel.SettingsGet, (): Settings => settings)
   ipcMain.handle(IpcChannel.SettingsSet, (_event, patch: unknown): Settings => {
-    // settingsRepo.set valida tipos e limites, junta campo a campo e ignora o resto.
-    settings = settingsRepo.set(patch)
+    // Valida tipos e limites e ignora o resto (inclusive lastProfile, que é do timer).
+    settings = settingsRepo.set(parseSettingsPatch(patch))
     timer?.settingsChanged()
     windows?.applySettings(settings)
     // 'updated' nem sempre dispara ao trocar themeSource: avisa daqui também.

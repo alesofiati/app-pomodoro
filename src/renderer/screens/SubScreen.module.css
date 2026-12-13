@@ -88,6 +88,10 @@
   color: var(--color-text-secondary);
 }
 
+.hintWarning {
+  color: var(--color-focus-text);
+}
+
 .linkButton {
   height: 40px;
   margin-right: -10px;

@@ -29,6 +29,7 @@
   --color-header-icon: #c9ccd4;
   --color-icon-hover: #24262e;
   --color-stepper: #262830;
+  --color-field-hover: #3a3c46;
   --color-text-muted: #c9ccd4;
 
   /* Menu suspenso (escolha do perfil) */
@@ -60,7 +61,7 @@
  * a tela marca <html data-theme>. O badge flutua sobre qualquer fundo e fica
  * sempre escuro.
  * Configurações e estatísticas não têm prancha clara: usam os mesmos papéis.
- * Passo, gráfico e texto atenuado não aparecem na prancha e foram derivados
+ * Passo, campo do número, gráfico e texto atenuado não aparecem na prancha e foram derivados
  * da paleta clara dela.
  */
 :root[data-theme='light']:not([data-window='badge']) {
@@ -87,6 +88,7 @@
   --color-header-icon: #3a3d46;
   --color-icon-hover: #ecedf1;
   --color-stepper: #ecedf1;
+  --color-field-hover: #c9ccd4;
   --color-text-muted: #3a3d46;
 
   --color-bar: #d5d7dd;

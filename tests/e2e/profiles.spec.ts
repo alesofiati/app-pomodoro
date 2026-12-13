@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, test } from '@playwright/test'
-import { launchApp, seedSettings, tempUserData } from './helpers'
+import { focusField, launchApp, seedSettings, tempUserData } from './helpers'
 
 const btn = (name: string) => ({ name, exact: true })
 
@@ -51,18 +51,18 @@ test('trocar o tempo de um perfil não mexe no outro', async () => {
     await expect(win.getByRole('tab', btn('Estudo'))).toHaveAttribute('aria-selected', 'true')
 
     await win.getByRole('tab', btn('Trabalho')).click()
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('50 min')
+    await expect(focusField(win)).toHaveValue('50')
     await win.getByRole('button', btn('Aumentar foco')).click()
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('51 min')
+    await expect(focusField(win)).toHaveValue('51')
     await expect(win.getByText('Valores alterados')).toBeVisible()
 
     await win.getByRole('tab', btn('Estudo')).click()
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('25 min')
+    await expect(focusField(win)).toHaveValue('25')
     await expect(win.getByText('Valores padrão do perfil')).toBeVisible()
 
     await win.getByRole('tab', btn('Trabalho')).click()
     await win.getByRole('button', btn('Restaurar padrão')).click()
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('50 min')
+    await expect(focusField(win)).toHaveValue('50')
     await expect(win.getByText('Valores padrão do perfil')).toBeVisible()
   } finally {
     await app.close()
@@ -159,7 +159,7 @@ test('abas de perfil e de filtro: setas trocam a aba e cada aba aponta para o se
     await win.keyboard.press('ArrowRight')
     await expect(win.getByRole('tab', btn('Trabalho'))).toBeFocused()
     await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('aria-selected', 'true')
-    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('50 min')
+    await expect(focusField(win)).toHaveValue('50')
     await win.keyboard.press('Escape')
 
     await win.getByRole('button', btn('Estatísticas')).click()

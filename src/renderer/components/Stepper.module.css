@@ -48,10 +48,46 @@
   outline-offset: 2px;
 }
 
-.value {
-  min-width: 62px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 84px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: text;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.field:hover {
+  border-color: var(--color-field-hover);
+}
+
+.field:focus-within {
+  border-color: var(--color-focus);
+  background: var(--color-bg);
+}
+
+.input {
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 600 14px var(--font-text);
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+  cursor: text;
+}
+
+.unit {
+  font-size: 13px;
+  color: var(--color-text-secondary);
 }

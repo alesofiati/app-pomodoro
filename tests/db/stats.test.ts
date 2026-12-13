@@ -46,7 +46,7 @@ describe('estatísticas', () => {
   })
 
   it('bate com as linhas da tabela sessions', () => {
-    const stats = buildStats(createSessionsRepo(db), today)
+    const stats = buildStats(createSessionsRepo(db), today, 'all')
     expect(stats.today).toEqual({ pomodoros: 3, focusSec: 5700 })
     expect(stats.streakDays).toBe(4) // 06, 07, 08, 09
     expect(stats.week.days.map((d) => d.pomodoros)).toEqual([2, 1, 3, 0, 0, 0, 0])
@@ -71,7 +71,7 @@ describe('estatísticas', () => {
 
   it('banco vazio dá zeros', () => {
     db.exec('DELETE FROM sessions')
-    const stats = buildStats(createSessionsRepo(db), today)
+    const stats = buildStats(createSessionsRepo(db), today, 'all')
     expect(stats).toMatchObject({ streakDays: 0, week: { total: 0 }, today: { pomodoros: 0 } })
   })
 })
@@ -111,5 +111,38 @@ describe('consultas por perfil', () => {
     ])
     expect(repo.activeDays(today, 'study')).toEqual(['2026-12-09', '2026-12-07'])
     expect(repo.activeDays(today, null)).toEqual(['2026-12-09', '2026-12-08', '2026-12-07'])
+  })
+})
+
+describe('buildStats com filtro de perfil', () => {
+  const today = '2026-12-09'
+
+  beforeEach(() => {
+    seed([
+      ['2026-12-07', 'focus', 'completed', 1500, 'study'],
+      ['2026-12-08', 'focus', 'completed', 3000, 'work'],
+      ['2026-12-09', 'focus', 'completed', 1500, 'study'],
+      ['2026-12-09', 'focus', 'completed', 3000, 'work'],
+      ['2026-12-09', 'focus', 'skipped', 900, 'work'],
+    ])
+  })
+
+  it('cada perfil conta só as suas sessões, e Todos é a soma', () => {
+    const repo = createSessionsRepo(db)
+    const all = buildStats(repo, today, 'all')
+    const study = buildStats(repo, today, 'study')
+    const work = buildStats(repo, today, 'work')
+    expect(work.today).toEqual({ pomodoros: 1, focusSec: 3000 })
+    expect(work.week.total).toBe(2)
+    expect(work.streakDays).toBe(2)
+    expect(study.streakDays).toBe(1)
+    expect(all.today.pomodoros).toBe(study.today.pomodoros + work.today.pomodoros)
+    expect(all.today.focusSec).toBe(study.today.focusSec + work.today.focusSec)
+    expect(all.week.total).toBe(study.week.total + work.week.total)
+    all.week.days.forEach((d, i) => {
+      expect(d.pomodoros).toBe(
+        (study.week.days[i]?.pomodoros ?? 0) + (work.week.days[i]?.pomodoros ?? 0),
+      )
+    })
   })
 })

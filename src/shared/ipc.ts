@@ -4,7 +4,7 @@
  * como função nomeada e validado no principal.
  */
 import { PROFILES, TIMER_MODES, type Profile, type TimerMode } from './constants'
-import type { Settings } from './settings'
+import type { Settings, SettingsPatch } from './settings'
 import type { TimerCommand, TimerSnapshot } from './timer'
 
 export const IpcChannel = {
@@ -57,6 +57,14 @@ export interface StageEndedEvent {
   playSound: boolean
 }
 
+/** Filtro das estatísticas: todos os perfis ou um só. */
+export type StatsFilter = 'all' | Profile
+
+/** Valida o filtro vindo da tela; o que não for um perfil conhecido vira Todos. */
+export function parseStatsFilter(input: unknown): StatsFilter {
+  return (PROFILES as readonly unknown[]).includes(input) ? (input as Profile) : 'all'
+}
+
 export interface StatsSummary {
   today: { pomodoros: number; focusSec: number }
   /** Dias seguidos com pelo menos um pomodoro concluído. */
@@ -81,7 +89,8 @@ export interface PomodoroApi {
     onStageEnded(listener: (event: StageEndedEvent) => void): () => void
   }
   stats: {
-    get(): Promise<StatsSummary>
+    /** Sem filtro, Todos. */
+    get(filter?: StatsFilter): Promise<StatsSummary>
   }
   theme: {
     get(): Promise<ActiveTheme>
@@ -97,7 +106,7 @@ export interface PomodoroApi {
   settings: {
     get(): Promise<Settings>
     /** Grava as chaves enviadas e devolve as configurações resultantes. */
-    set(patch: Partial<Settings>): Promise<Settings>
+    set(patch: SettingsPatch): Promise<Settings>
   }
 }
 

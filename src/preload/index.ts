@@ -17,7 +17,7 @@ const api: PomodoroApi = {
     onStageEnded: (listener) => subscribe(IpcChannel.TimerStageEnded, listener),
   },
   stats: {
-    get: () => ipcRenderer.invoke(IpcChannel.StatsGet),
+    get: (filter) => ipcRenderer.invoke(IpcChannel.StatsGet, filter),
   },
   theme: {
     get: () => ipcRenderer.invoke(IpcChannel.ThemeGet),

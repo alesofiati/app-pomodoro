@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseBadgeDrag, parseTimerCommand } from '@shared/ipc'
+import { parseBadgeDrag, parseStatsFilter, parseTimerCommand } from '@shared/ipc'
 
 describe('parseTimerCommand', () => {
   it('aceita os comandos conhecidos', () => {
@@ -37,5 +37,16 @@ describe('parseBadgeDrag', () => {
     expect(parseBadgeDrag({ phase: 'end' })).toEqual({ phase: 'end' })
     expect(parseBadgeDrag({ phase: 'fly' })).toBeNull()
     expect(parseBadgeDrag(null)).toBeNull()
+  })
+})
+
+describe('parseStatsFilter', () => {
+  it('aceita Todos e os perfis; o resto vira Todos', () => {
+    expect(parseStatsFilter('work')).toBe('work')
+    expect(parseStatsFilter('study')).toBe('study')
+    expect(parseStatsFilter('all')).toBe('all')
+    expect(parseStatsFilter('x')).toBe('all')
+    expect(parseStatsFilter(undefined)).toBe('all')
+    expect(parseStatsFilter({})).toBe('all')
   })
 })

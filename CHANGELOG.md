@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.4.0] - 2026-12-13
+
+### Adicionado
+
+- Em Configurações, dá para clicar no número de cada tempo e digitar o valor, além de usar − e +. Enter ou sair do campo salva, Esc cancela e ↑ / ↓ ajustam de 1 em 1. Durante a edição, a dica mostra o limite (ex.: "De 1 a 90 min · Enter confirma"); um valor fora do limite é ajustado ao limite, com aviso.
+
 ## [0.3.0] - 2026-12-13
 
 ### Adicionado

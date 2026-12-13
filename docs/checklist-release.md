@@ -36,6 +36,8 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 | Reabrir o app sugere o último perfil usado                                             |        |                |            |      |         |
 | Configurações: mudar Trabalho não muda Estudo; "Restaurar padrão" volta só a aba atual |        |                |            |      |         |
 | Estatísticas: Todos = Estudo + Trabalho em hoje, semana e gráfico                      |        |                |            |      |         |
+| Configurações: clicar no número e digitar 50; Enter salva e o timer mostra 50:00       |        |                |            |      |         |
+| Configurações: digitar 99 no foco vira 90 com aviso; Esc mantém o valor anterior       |        |                |            |      |         |
 
 ## Modo badge
 

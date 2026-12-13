@@ -50,6 +50,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
         <div className={styles.brand}>
           <span className={styles.brandDot} aria-hidden="true" />
           <ProfileMenu
+            key={String(state.canPickProfile)}
             profile={state.profile}
             canPick={state.canPickProfile}
             timers={settings?.profiles ?? null}

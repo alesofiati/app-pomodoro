@@ -55,7 +55,11 @@ export const ptBR = {
   },
   settings: {
     title: 'Configurações',
-    timesSection: 'Tempos',
+    timesSection: 'Tempos por perfil',
+    profileTabs: 'Perfil',
+    defaultValues: 'Valores padrão do perfil',
+    changedValues: 'Valores alterados',
+    restoreDefaults: 'Restaurar padrão',
     appearanceSection: 'Aparência',
     theme: 'Tema',
     themes: { dark: 'Escuro', light: 'Claro', system: 'Sistema' } satisfies Record<Theme, string>,

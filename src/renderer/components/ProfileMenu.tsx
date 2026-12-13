@@ -14,17 +14,16 @@ interface ProfileMenuProps {
   onEditTimes: () => void
 }
 
-/** Perfil do ciclo no cabeçalho do timer (canvas "Timer"). Quem decide a troca é o principal. */
+/**
+ * Perfil do ciclo no cabeçalho do timer (canvas "Timer"). Quem decide a troca é o principal.
+ * Quem usa passa `key={canPick}`: quando o ciclo começa (Espaço, bandeja, badge), o menu
+ * fecha, e não reabre sozinho quando a escolha voltar.
+ */
 export function ProfileMenu({ profile, canPick, timers, onPick, onEditTimes }: ProfileMenuProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const isOpen = open && canPick
-
-  // Fecha quando o ciclo começa (iniciar pelo Espaço, pela bandeja ou pelo badge).
-  useEffect(() => {
-    if (!canPick) setOpen(false)
-  }, [canPick])
 
   useEffect(() => {
     if (!isOpen) return

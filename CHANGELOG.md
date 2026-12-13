@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Perfis Estudo e Trabalho, cada um com seus tempos (Estudo: foco 25, pausas 5 e 15, longa a cada 4; Trabalho: foco 50, pausas 10 e 20, longa a cada 3). O perfil é escolhido no começo do ciclo, pelo nome no cabeçalho do timer, e fica fixo até o ciclo acabar. O app lembra o último perfil usado.
+- Em Configurações, os tempos de cada perfil e "Restaurar padrão".
+- Em Estatísticas, o filtro Todos, Estudo e Trabalho.
+
+### Alterado
+
+- As sessões e os tempos salvos antes desta versão passam a ser do perfil Estudo.
+
 ## [0.2.1] - 2026-12-10
 
 ### Corrigido

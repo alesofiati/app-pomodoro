@@ -107,7 +107,7 @@ test('iniciar, pausar, reiniciar, trocar de modo e pular', async () => {
     await win.getByRole('button', { name: 'Foco', exact: true }).click()
     await win.getByRole('button', { name: 'Pular etapa', exact: true }).click()
     await expect(clock).toHaveText('05:00')
-    await expect(win.getByText('Ciclo 1 de 4')).toBeVisible()
+    await expect(win.getByText('Estudo · ciclo 1 de 4')).toBeVisible()
   } finally {
     await app.close()
   }

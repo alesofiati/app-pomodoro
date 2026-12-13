@@ -1,4 +1,4 @@
-import type { Theme, TimerMode } from '../constants'
+import type { Profile, Theme, TimerMode } from '../constants'
 
 /** Todos os textos de interface (telas e notificações). Nunca escreva texto solto no JSX. */
 export const ptBR = {
@@ -8,12 +8,28 @@ export const ptBR = {
     short: 'Pausa curta',
     long: 'Pausa longa',
   } satisfies Record<TimerMode, string>,
+  profiles: {
+    study: 'Estudo',
+    work: 'Trabalho',
+  } satisfies Record<Profile, string>,
+  /** Escolha do perfil no começo do ciclo (cabeçalho do timer). */
+  profileMenu: {
+    tip: 'Perfil do ciclo',
+    button: (profile: string) => `Perfil do ciclo: ${profile}`,
+    title: 'Começar o ciclo como',
+    menu: 'Escolher perfil',
+    locked: 'Perfil fixo até o fim do ciclo',
+    lockedIcon: 'Perfil fixo',
+    edit: 'Editar tempos dos perfis',
+    summary: (focus: number, short: number, long: number) =>
+      `Foco ${focus} · pausas ${short} e ${long} min`,
+  },
   timer: {
     start: 'Iniciar',
     pause: 'Pausar',
     reset: 'Reiniciar',
     skip: 'Pular etapa',
-    cycle: (n: number, total: number) => `Ciclo ${n} de ${total}`,
+    cycle: (profile: string, n: number, total: number) => `${profile} · ciclo ${n} de ${total}`,
     cycleProgress: (n: number, total: number) => `Progresso do ciclo: ${n} de ${total}`,
     modeTabs: 'Modo do timer',
   },

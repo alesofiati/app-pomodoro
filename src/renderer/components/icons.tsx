@@ -109,3 +109,22 @@ export const ExpandIcon = () => (
     <path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" />
   </svg>
 )
+
+export const ChevronDownIcon = () => (
+  <svg {...base(14)} {...stroke} strokeWidth={1.8}>
+    <path d="M3.5 5.5L7 9l3.5-3.5" />
+  </svg>
+)
+
+export const LockIcon = () => (
+  <svg {...base(14)} {...stroke} strokeWidth={1.6}>
+    <rect x="3" y="6.5" width="8" height="5.5" rx="1.2" />
+    <path d="M4.8 6.5V4.8a2.2 2.2 0 0 1 4.4 0v1.7" />
+  </svg>
+)
+
+export const CheckIcon = () => (
+  <svg {...base(16)} {...stroke} strokeWidth={2}>
+    <path d="M3.5 8.5l3 3 6-7" />
+  </svg>
+)

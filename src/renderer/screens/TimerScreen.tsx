@@ -11,7 +11,9 @@ import {
   SkipIcon,
   StatsIcon,
 } from '../components/icons'
+import { ProfileMenu } from '../components/ProfileMenu'
 import { ProgressRing } from '../components/ProgressRing'
+import { useSettings } from '../hooks/useSettings'
 import { useTimerShortcuts } from '../hooks/useTimerShortcuts'
 import { useStats } from '../hooks/useStats'
 import type { Screen } from '../App'
@@ -29,6 +31,7 @@ interface TimerScreenProps {
 
 export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
   const today = useStats()?.today ?? { pomodoros: 0, focusSec: 0 }
+  const [settings] = useSettings()
   useTimerShortcuts(state)
 
   const { command } = window.pomodoro.timer
@@ -46,7 +49,13 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
       <header className={styles.header}>
         <div className={styles.brand}>
           <span className={styles.brandDot} aria-hidden="true" />
-          <span className={styles.brandName}>{t.appName}</span>
+          <ProfileMenu
+            profile={state.profile}
+            canPick={state.canPickProfile}
+            timers={settings?.profiles ?? null}
+            onPick={(profile) => command({ type: 'setProfile', profile })}
+            onEditTimes={() => onNavigate('settings')}
+          />
         </div>
         <nav className={styles.actions}>
           <button
@@ -103,7 +112,7 @@ export function TimerScreen({ state, onNavigate }: TimerScreenProps) {
               {formatClock(state.remainingSec)}
             </span>
             <span className={styles.cycleLabel}>
-              {t.timer.cycle(state.cycle, state.cycleLength)}
+              {t.timer.cycle(t.profiles[state.profile], state.cycle, state.cycleLength)}
             </span>
           </div>
         </ProgressRing>

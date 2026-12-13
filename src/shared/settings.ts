@@ -84,7 +84,8 @@ export function sanitizeSettings(input: unknown): SettingsPatch {
   const theme = input['theme']
   if ((THEMES as readonly unknown[]).includes(theme)) out.theme = theme as Theme
   const lastProfile = input['lastProfile']
-  if ((PROFILES as readonly unknown[]).includes(lastProfile)) out.lastProfile = lastProfile as Profile
+  if ((PROFILES as readonly unknown[]).includes(lastProfile))
+    out.lastProfile = lastProfile as Profile
   return out
 }
 

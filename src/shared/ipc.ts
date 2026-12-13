@@ -3,7 +3,7 @@
  * Todo canal novo: nome `dominio:acao`, declarado aqui, exposto no preload
  * como função nomeada e validado no principal.
  */
-import { TIMER_MODES, type TimerMode } from './constants'
+import { PROFILES, TIMER_MODES, type Profile, type TimerMode } from './constants'
 import type { Settings } from './settings'
 import type { TimerCommand, TimerSnapshot } from './timer'
 
@@ -120,12 +120,15 @@ const SIMPLE_COMMANDS = ['start', 'pause', 'toggle', 'reset', 'skip'] as const
 /** Valida um comando vindo da tela. Devolve null se for inválido. */
 export function parseTimerCommand(input: unknown): TimerCommand | null {
   if (typeof input !== 'object' || input === null) return null
-  const { type, mode } = input as { type?: unknown; mode?: unknown }
+  const { type, mode, profile } = input as { type?: unknown; mode?: unknown; profile?: unknown }
   if ((SIMPLE_COMMANDS as readonly unknown[]).includes(type)) {
     return { type: type as (typeof SIMPLE_COMMANDS)[number] }
   }
   if (type === 'setMode' && (TIMER_MODES as readonly unknown[]).includes(mode)) {
     return { type: 'setMode', mode: mode as TimerMode }
+  }
+  if (type === 'setProfile' && (PROFILES as readonly unknown[]).includes(profile)) {
+    return { type: 'setProfile', profile: profile as Profile }
   }
   return null
 }

@@ -1,25 +1,37 @@
 import { describe, expect, it } from 'vitest'
+import { PROFILE_DEFAULTS, type ProfileTimers } from '@shared/constants'
 import {
   applySettings,
-  initialState,
-  prepare,
+  initialState as initialFor,
+  isCycleStart,
+  prepare as prepareFor,
   reduce,
+  toSnapshot,
   type TimerEvent,
   type TimerSettings,
   type TimerState,
 } from '@shared/timer'
+import type { TimerMode } from '@shared/constants'
 
 const MIN = 60_000
 const T0 = Date.UTC(2026, 11, 9, 12, 0, 0)
 
 const settings: TimerSettings = {
-  focusMin: 25,
-  shortBreakMin: 5,
-  longBreakMin: 15,
-  longBreakEvery: 4,
+  profiles: { study: { ...PROFILE_DEFAULTS.study }, work: { ...PROFILE_DEFAULTS.work } },
   autoStartBreaks: false,
   autoStartFocus: false,
 }
+
+/** Configurações com os tempos de Estudo alterados. */
+const study = (timers: Partial<ProfileTimers>, base = settings): TimerSettings => ({
+  ...base,
+  profiles: { ...base.profiles, study: { ...base.profiles.study, ...timers } },
+})
+
+// Os testes antigos rodam no perfil Estudo, o padrão até a #9.
+const initialState = (s: TimerSettings) => initialFor(s, 'study')
+const prepare = (mode: TimerMode, s: TimerSettings, cycle?: number, done?: boolean) =>
+  prepareFor(mode, s, 'study', cycle, done)
 
 /** Aplica eventos em sequência, cada um no seu instante. */
 function play(state: TimerState, steps: [number, TimerEvent][], s = settings) {
@@ -83,6 +95,7 @@ describe('fim da etapa', () => {
     const { state, ended } = runToEnd(initialState(settings), T0)
     expect(ended).toEqual({
       mode: 'focus',
+      profile: 'study',
       status: 'completed',
       plannedSec: 1500,
       actualSec: 1500,
@@ -128,7 +141,7 @@ describe('fim da etapa', () => {
   })
 
   it('usa "pausa longa a cada" das configurações', () => {
-    const s2 = { ...settings, longBreakEvery: 2 }
+    const s2 = study({ longBreakEvery: 2 })
     let state = initialState(s2)
     let at = T0
     const modes: string[] = []
@@ -238,12 +251,12 @@ describe('trocar de aba', () => {
 
 describe('mudança de configurações', () => {
   it('etapa que ainda não rodou já usa os novos tempos', () => {
-    const s = applySettings(initialState(settings), { ...settings, focusMin: 50 })
+    const s = applySettings(initialState(settings), study({ focusMin: 50 }))
     expect(s).toMatchObject({ status: 'ready', totalMs: 50 * MIN, remainingMs: 50 * MIN })
   })
 
   it('etapa em andamento mantém o tempo; o próximo modo usa o novo', () => {
-    const changed = { ...settings, focusMin: 50, shortBreakMin: 10 }
+    const changed = study({ focusMin: 50, shortBreakMin: 10 })
     const running = reduce(initialState(settings), { type: 'start' }, settings, T0).state
     const s = applySettings(running, changed)
     expect(s).toBe(running)
@@ -256,12 +269,12 @@ describe('mudança de configurações', () => {
       [T0, { type: 'start' }],
       [T0 + MIN, { type: 'pause' }],
     ]).state
-    expect(applySettings(paused, { ...settings, focusMin: 50 }).remainingMs).toBe(24 * MIN)
+    expect(applySettings(paused, study({ focusMin: 50 })).remainingMs).toBe(24 * MIN)
   })
 
   it('diminuir "pausa longa a cada" abaixo do ciclo atual prende o ciclo', () => {
     const s = prepare('focus', settings, 4)
-    expect(applySettings(s, { ...settings, longBreakEvery: 2 }).cycle).toBe(2)
+    expect(applySettings(s, study({ longBreakEvery: 2 })).cycle).toBe(2)
   })
 })
 
@@ -290,5 +303,126 @@ describe('toggle (iniciar ou pausar)', () => {
     const running = reduce(initialState(settings), { type: 'start' }, settings, T0).state
     const t = reduce(running, { type: 'toggle' }, settings, T0 + 25 * MIN)
     expect(t.ended).toMatchObject({ mode: 'focus', status: 'completed' })
+  })
+})
+
+describe('perfis', () => {
+  it('começa no perfil pedido, com os tempos dele, no começo do ciclo', () => {
+    const s = initialFor(settings, 'work')
+    expect(s).toMatchObject({ profile: 'work', mode: 'focus', totalMs: 50 * MIN })
+    expect(isCycleStart(s)).toBe(true)
+  })
+
+  it('setProfile no começo do ciclo troca o perfil e os tempos, sem gravar nada', () => {
+    const t = reduce(
+      initialFor(settings, 'work'),
+      { type: 'setProfile', profile: 'study' },
+      settings,
+      T0,
+    )
+    expect(t.state).toMatchObject({ profile: 'study', totalMs: 25 * MIN, remainingMs: 25 * MIN })
+    expect(t.ended).toBeNull()
+  })
+
+  it('setProfile fora do começo do ciclo é ignorado', () => {
+    const toWork = { type: 'setProfile', profile: 'work' } as const
+    const running = reduce(initialState(settings), { type: 'start' }, settings, T0).state
+    const paused = reduce(running, { type: 'pause' }, settings, T0 + MIN).state
+    const cycle2 = prepare('focus', settings, 2)
+    const onBreak = prepare('short', settings, 1, true)
+    for (const state of [running, paused, cycle2, onBreak]) {
+      const t = reduce(state, toWork, settings, T0 + 2 * MIN)
+      expect(t.state).toBe(state)
+      expect(t.ended).toBeNull()
+    }
+  })
+
+  // Corrida como a do bug #7: a tela manda setProfile antes de ver o timer iniciar.
+  it('setProfile atrasado, depois de iniciar, não muda o perfil', () => {
+    const { state } = play(initialState(settings), [
+      [T0, { type: 'start' }],
+      [T0 + 30, { type: 'setProfile', profile: 'work' }],
+    ])
+    expect(state).toMatchObject({ profile: 'study', status: 'running', totalMs: 25 * MIN })
+  })
+
+  it('reiniciar o foco do ciclo 1 volta ao começo do ciclo e aceita a troca', () => {
+    const { state } = play(initialState(settings), [
+      [T0, { type: 'start' }],
+      [T0 + MIN, { type: 'reset' }],
+      [T0 + 2 * MIN, { type: 'setProfile', profile: 'work' }],
+    ])
+    expect(state).toMatchObject({ profile: 'work', totalMs: 50 * MIN })
+  })
+
+  it('reiniciar no ciclo 2 não destrava o perfil', () => {
+    const { state } = play(prepare('focus', settings, 2), [
+      [T0, { type: 'start' }],
+      [T0 + MIN, { type: 'reset' }],
+      [T0 + 2 * MIN, { type: 'setProfile', profile: 'work' }],
+    ])
+    expect(state).toMatchObject({ profile: 'study', cycle: 2 })
+  })
+
+  it('Trabalho: longa de 20 min depois de 3 focos; depois volta ao começo do ciclo', () => {
+    let state = initialFor(settings, 'work')
+    let at = T0
+    const modes: string[] = []
+    for (let i = 0; i < 6; i++) {
+      modes.push(state.mode)
+      const r = runToEnd(state, at)
+      state = r.state
+      at = r.at
+      if (state.mode === 'long') expect(state.totalMs).toBe(20 * MIN)
+    }
+    expect(modes).toEqual(['focus', 'short', 'focus', 'short', 'focus', 'long'])
+    expect(state).toMatchObject({ mode: 'focus', cycle: 1, profile: 'work' })
+    expect(isCycleStart(state)).toBe(true)
+  })
+
+  it('a etapa encerrada leva o perfil, concluída ou pulada', () => {
+    const work = initialFor(settings, 'work')
+    expect(runToEnd(work, T0).ended).toMatchObject({ profile: 'work', status: 'completed' })
+    expect(reduce(work, { type: 'skip' }, settings, T0).ended).toMatchObject({
+      profile: 'work',
+      status: 'skipped',
+    })
+  })
+
+  it('mudar o perfil que não está ativo não mexe na etapa parada', () => {
+    const changed = {
+      ...settings,
+      profiles: { ...settings.profiles, work: { ...PROFILE_DEFAULTS.work, focusMin: 10 } },
+    }
+    const s = applySettings(initialState(settings), changed)
+    expect(s.totalMs).toBe(25 * MIN)
+  })
+
+  it('mudar o perfil ativo com a etapa parada usa o novo tempo', () => {
+    expect(applySettings(initialState(settings), study({ focusMin: 30 })).totalMs).toBe(30 * MIN)
+  })
+
+  it('isCycleStart: só no foco do ciclo 1, parado e sem ter começado', () => {
+    expect(isCycleStart(initialState(settings))).toBe(true)
+    expect(
+      isCycleStart(reduce(initialState(settings), { type: 'start' }, settings, T0).state),
+    ).toBe(false)
+    expect(isCycleStart(prepare('short', settings))).toBe(false)
+    expect(isCycleStart(prepare('focus', settings, 2))).toBe(false)
+    expect(isCycleStart(prepare('focus', settings, 1, true))).toBe(false)
+  })
+})
+
+describe('toSnapshot com perfil', () => {
+  it('mostra o perfil, se dá para escolher e o tamanho do ciclo do perfil', () => {
+    const work = initialFor(settings, 'work')
+    expect(toSnapshot(work, settings)).toMatchObject({
+      profile: 'work',
+      canPickProfile: true,
+      cycleLength: 3,
+      totalSec: 3000,
+    })
+    const running = reduce(work, { type: 'start' }, settings, T0).state
+    expect(toSnapshot(running, settings).canPickProfile).toBe(false)
   })
 })

@@ -12,6 +12,16 @@ describe('parseTimerCommand', () => {
     })
   })
 
+  it('aceita setProfile só com perfil conhecido', () => {
+    expect(parseTimerCommand({ type: 'setProfile', profile: 'work' })).toEqual({
+      type: 'setProfile',
+      profile: 'work',
+    })
+    expect(parseTimerCommand({ type: 'setProfile', profile: 'x' })).toBeNull()
+    expect(parseTimerCommand({ type: 'setProfile' })).toBeNull()
+    expect(parseTimerCommand({ type: 'setProfile', profile: 1 })).toBeNull()
+  })
+
   it('recusa o resto', () => {
     expect(parseTimerCommand({ type: 'setMode', mode: 'nap' })).toBeNull()
     expect(parseTimerCommand({ type: 'tick' })).toBeNull()

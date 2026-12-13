@@ -1,19 +1,14 @@
-import type { SessionStatus, TimerMode } from '../constants'
+import type { Profile, ProfileTimers, SessionStatus, TimerMode } from '../constants'
 import type { Settings } from '../settings'
 
 export type TimerStatus = 'ready' | 'running' | 'paused'
 
-export type TimerSettings = Pick<
-  Settings,
-  | 'focusMin'
-  | 'shortBreakMin'
-  | 'longBreakMin'
-  | 'longBreakEvery'
-  | 'autoStartBreaks'
-  | 'autoStartFocus'
->
+/** Tempos dos dois perfis; a máquina usa os do perfil do estado. */
+export type TimerSettings = Pick<Settings, 'profiles' | 'autoStartBreaks' | 'autoStartFocus'>
 
 export interface TimerState {
+  /** Perfil do ciclo; só muda no começo do ciclo (`isCycleStart`). */
+  profile: Profile
   mode: TimerMode
   status: TimerStatus
   /** Duração total da etapa atual, fixada quando a etapa foi preparada. */
@@ -38,12 +33,15 @@ export type TimerCommand =
   | { type: 'reset' }
   | { type: 'skip' }
   | { type: 'setMode'; mode: TimerMode }
+  /** Escolhe o perfil; só vale no começo do ciclo, senão é ignorado. */
+  | { type: 'setProfile'; profile: Profile }
 
 export type TimerEvent = TimerCommand | { type: 'tick' }
 
 /** Etapa encerrada, pronta para virar uma linha em `sessions`. */
 export interface EndedStage {
   mode: TimerMode
+  profile: Profile
   status: SessionStatus
   plannedSec: number
   actualSec: number
@@ -58,13 +56,17 @@ export interface Transition {
 
 const MINUTE = 60_000
 
-export function durationMs(mode: TimerMode, settings: TimerSettings): number {
+export function timersOf(settings: TimerSettings, profile: Profile): ProfileTimers {
+  return settings.profiles[profile]
+}
+
+export function durationMs(mode: TimerMode, timers: ProfileTimers): number {
   const minutes =
     mode === 'focus'
-      ? settings.focusMin
+      ? timers.focusMin
       : mode === 'short'
-        ? settings.shortBreakMin
-        : settings.longBreakMin
+        ? timers.shortBreakMin
+        : timers.longBreakMin
   return minutes * MINUTE
 }
 
@@ -72,24 +74,38 @@ export function durationMs(mode: TimerMode, settings: TimerSettings): number {
 export function prepare(
   mode: TimerMode,
   settings: TimerSettings,
+  profile: Profile,
   cycle = 1,
   cycleFocusDone = false,
 ): TimerState {
-  const totalMs = durationMs(mode, settings)
+  const timers = timersOf(settings, profile)
+  const totalMs = durationMs(mode, timers)
   return {
+    profile,
     mode,
     status: 'ready',
     totalMs,
     remainingMs: totalMs,
     endAt: null,
     startedAt: null,
-    cycle: Math.min(Math.max(cycle, 1), settings.longBreakEvery),
+    cycle: Math.min(Math.max(cycle, 1), timers.longBreakEvery),
     cycleFocusDone,
   }
 }
 
-export function initialState(settings: TimerSettings): TimerState {
-  return prepare('focus', settings)
+export function initialState(settings: TimerSettings, profile: Profile): TimerState {
+  return prepare('focus', settings, profile)
+}
+
+/** Começo do ciclo: o único momento em que o perfil pode mudar. */
+export function isCycleStart(state: TimerState): boolean {
+  return (
+    state.status === 'ready' &&
+    state.startedAt === null &&
+    state.mode === 'focus' &&
+    state.cycle === 1 &&
+    !state.cycleFocusDone
+  )
 }
 
 function run(state: TimerState, now: number): TimerState {
@@ -106,6 +122,7 @@ function endStage(state: TimerState, status: SessionStatus, now: number): EndedS
   const remaining = status === 'completed' ? 0 : state.remainingMs
   return {
     mode: state.mode,
+    profile: state.profile,
     status,
     plannedSec: Math.round(state.totalMs / 1000),
     actualSec: Math.round((state.totalMs - remaining) / 1000),
@@ -121,16 +138,17 @@ function advance(
   settings: TimerSettings,
   now: number,
 ): TimerState {
+  const { profile } = state
   let next: TimerState
   if (state.mode === 'focus') {
-    const earnedLong = completed && state.cycle >= settings.longBreakEvery
-    next = prepare(earnedLong ? 'long' : 'short', settings, state.cycle, completed)
+    const earnedLong = completed && state.cycle >= timersOf(settings, profile).longBreakEvery
+    next = prepare(earnedLong ? 'long' : 'short', settings, profile, state.cycle, completed)
   } else if (!state.cycleFocusDone) {
     // Foco anterior foi pulado: o ciclo não avança.
-    next = prepare('focus', settings, state.cycle)
+    next = prepare('focus', settings, profile, state.cycle)
   } else {
     const cycle = state.mode === 'long' ? 1 : state.cycle + 1
-    next = prepare('focus', settings, cycle)
+    next = prepare('focus', settings, profile, cycle)
   }
   const autoStart = next.mode === 'focus' ? settings.autoStartFocus : settings.autoStartBreaks
   return autoStart ? run(next, now) : next
@@ -183,7 +201,13 @@ export function reduce(
     case 'reset': {
       const current = settle(state, now)
       return {
-        state: prepare(current.mode, settings, current.cycle, current.cycleFocusDone),
+        state: prepare(
+          current.mode,
+          settings,
+          current.profile,
+          current.cycle,
+          current.cycleFocusDone,
+        ),
         ended: current.startedAt !== null ? endStage(current, 'reset', now) : null,
       }
     }
@@ -191,10 +215,20 @@ export function reduce(
     case 'setMode': {
       const current = settle(state, now)
       return {
-        state: prepare(event.mode, settings, current.cycle, current.cycleFocusDone),
+        state: prepare(
+          event.mode,
+          settings,
+          current.profile,
+          current.cycle,
+          current.cycleFocusDone,
+        ),
         ended: current.startedAt !== null ? endStage(current, 'reset', now) : null,
       }
     }
+
+    case 'setProfile':
+      if (!isCycleStart(state) || state.profile === event.profile) return { state, ended: null }
+      return { state: prepare('focus', settings, event.profile), ended: null }
   }
 }
 
@@ -204,10 +238,11 @@ export function reduce(
  */
 export function applySettings(state: TimerState, settings: TimerSettings): TimerState {
   if (state.startedAt === null) {
-    return prepare(state.mode, settings, state.cycle, state.cycleFocusDone)
+    return prepare(state.mode, settings, state.profile, state.cycle, state.cycleFocusDone)
   }
-  if (state.cycle > settings.longBreakEvery) {
-    return { ...state, cycle: settings.longBreakEvery }
+  const { longBreakEvery } = timersOf(settings, state.profile)
+  if (state.cycle > longBreakEvery) {
+    return { ...state, cycle: longBreakEvery }
   }
   return state
 }

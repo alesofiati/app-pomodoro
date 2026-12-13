@@ -1,3 +1,4 @@
+import type { Profile } from '@shared/constants'
 import {
   applySettings,
   initialState,
@@ -16,6 +17,10 @@ export const TICK_MS = 250
 
 export interface TimerControllerDeps {
   settings: () => TimerSettings
+  /** Perfil do primeiro ciclo (o último usado). */
+  initialProfile: Profile
+  /** Chamado quando a troca de perfil é aceita, para lembrar o último usado. */
+  onProfileChanged: (profile: Profile) => void
   /** Chamado quando uma etapa termina, com a etapa encerrada e o novo estado. */
   onStageEnded: (ended: EndedStage, next: TimerSnapshot) => void
   /** Chamado quando o que as telas mostram muda (no máximo uma vez por segundo rodando). */
@@ -35,7 +40,7 @@ export class TimerController {
 
   constructor(private readonly deps: TimerControllerDeps) {
     this.now = deps.now ?? Date.now
-    this.state = initialState(deps.settings())
+    this.state = initialState(deps.settings(), deps.initialProfile)
   }
 
   snapshot(): TimerSnapshot {
@@ -63,8 +68,10 @@ export class TimerController {
 
   private dispatch(event: TimerEvent): void {
     const settings = this.deps.settings()
+    const previousProfile = this.state.profile
     const { state, ended } = reduce(this.state, event, settings, this.now())
     this.state = state
+    if (state.profile !== previousProfile) this.deps.onProfileChanged(state.profile)
     const snap = toSnapshot(state, settings)
     if (ended) this.deps.onStageEnded(ended, snap)
     if (!sameSnapshot(this.last, snap)) {

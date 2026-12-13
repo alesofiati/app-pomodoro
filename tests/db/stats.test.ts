@@ -15,12 +15,14 @@ afterEach(() => {
 })
 
 /** Insere direto com local_date fixa, como se gravada naquele dia. */
-function seed(rows: [date: string, mode: string, status: string, sec: number][]) {
+function seed(rows: [date: string, mode: string, status: string, sec: number, profile?: string][]) {
   const insert = db.prepare(
-    `INSERT INTO sessions (mode, planned_sec, actual_sec, status, started_at, ended_at, local_date)
-     VALUES (?, ?, ?, ?, '2026-01-01T00:00:00.000Z', '2026-01-01T00:25:00.000Z', ?)`,
+    `INSERT INTO sessions (mode, planned_sec, actual_sec, status, started_at, ended_at, local_date, profile)
+     VALUES (?, ?, ?, ?, '2026-01-01T00:00:00.000Z', '2026-01-01T00:25:00.000Z', ?, ?)`,
   )
-  for (const [date, mode, status, sec] of rows) insert.run(mode, sec, sec, status, date)
+  for (const [date, mode, status, sec, profile = 'study'] of rows) {
+    insert.run(mode, sec, sec, status, date, profile)
+  }
 }
 
 describe('estatísticas', () => {
@@ -55,12 +57,12 @@ describe('estatísticas', () => {
 
   it('a semana não inclui o domingo anterior', () => {
     const repo = createSessionsRepo(db)
-    expect(repo.perDay('2026-12-07', '2026-12-13').has('2026-12-06')).toBe(false)
+    expect(repo.perDay('2026-12-07', '2026-12-13', null).has('2026-12-06')).toBe(false)
   })
 
   it('activeDays ignora datas futuras e vem em ordem decrescente', () => {
     seed([['2026-12-20', 'focus', 'completed', 1500]])
-    expect(createSessionsRepo(db).activeDays(today).slice(0, 3)).toEqual([
+    expect(createSessionsRepo(db).activeDays(today, null).slice(0, 3)).toEqual([
       '2026-12-09',
       '2026-12-08',
       '2026-12-07',
@@ -71,5 +73,43 @@ describe('estatísticas', () => {
     db.exec('DELETE FROM sessions')
     const stats = buildStats(createSessionsRepo(db), today)
     expect(stats).toMatchObject({ streakDays: 0, week: { total: 0 }, today: { pomodoros: 0 } })
+  })
+})
+
+describe('consultas por perfil', () => {
+  const today = '2026-12-09'
+
+  beforeEach(() => {
+    seed([
+      ['2026-12-07', 'focus', 'completed', 1500, 'study'],
+      ['2026-12-08', 'focus', 'completed', 3000, 'work'],
+      ['2026-12-09', 'focus', 'completed', 1500, 'study'],
+      ['2026-12-09', 'focus', 'completed', 1500, 'study'],
+      ['2026-12-09', 'focus', 'completed', 3000, 'work'],
+      ['2026-12-09', 'focus', 'skipped', 900, 'work'],
+      ['2026-12-09', 'short', 'completed', 600, 'work'],
+    ])
+  })
+
+  it('o dia filtra por perfil e Todos é a soma', () => {
+    const repo = createSessionsRepo(db)
+    const study = repo.day(today, 'study')
+    const work = repo.day(today, 'work')
+    expect(study).toEqual({ pomodoros: 2, focusSec: 3000 })
+    expect(work).toEqual({ pomodoros: 1, focusSec: 3000 })
+    expect(repo.day(today, null)).toEqual({
+      pomodoros: study.pomodoros + work.pomodoros,
+      focusSec: study.focusSec + work.focusSec,
+    })
+  })
+
+  it('por dia e dias ativos respeitam o perfil', () => {
+    const repo = createSessionsRepo(db)
+    expect([...repo.perDay('2026-12-07', '2026-12-13', 'work')]).toEqual([
+      ['2026-12-08', 1],
+      ['2026-12-09', 1],
+    ])
+    expect(repo.activeDays(today, 'study')).toEqual(['2026-12-09', '2026-12-07'])
+    expect(repo.activeDays(today, null)).toEqual(['2026-12-09', '2026-12-08', '2026-12-07'])
   })
 })

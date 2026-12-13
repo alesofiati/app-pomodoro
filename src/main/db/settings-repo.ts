@@ -1,5 +1,9 @@
 import type Database from 'better-sqlite3'
-import { resolveSettings, sanitizeSettings, type Settings } from '@shared/settings'
+import { PROFILES } from '@shared/constants'
+import { mergeSettings, resolveSettings, sanitizeSettings, type Settings } from '@shared/settings'
+
+/** Cada perfil fica numa linha própria: `profile.study`, `profile.work`. */
+const PROFILE_KEY_PREFIX = 'profile.'
 
 export function createSettingsRepo(db: Database.Database) {
   const selectAll = db.prepare<[], { key: string; value: string }>(
@@ -14,25 +18,43 @@ export function createSettingsRepo(db: Database.Database) {
     /** Configurações completas: o que está salvo e válido, completado pelos padrões. */
     get(): Settings {
       const raw: Record<string, unknown> = {}
+      const profiles: Record<string, unknown> = {}
       for (const row of selectAll.all()) {
+        let value: unknown
         try {
-          raw[row.key] = JSON.parse(row.value)
+          value = JSON.parse(row.value)
         } catch {
-          // Valor corrompido: cai no padrão.
+          continue // Valor corrompido: cai no padrão.
+        }
+        if (row.key.startsWith(PROFILE_KEY_PREFIX)) {
+          profiles[row.key.slice(PROFILE_KEY_PREFIX.length)] = value
+        } else {
+          raw[row.key] = value
         }
       }
-      return resolveSettings(raw)
+      return resolveSettings({ ...raw, profiles })
     },
 
-    /** Grava só as chaves válidas de `patch` e devolve as configurações resultantes. */
+    /**
+     * Grava só as chaves válidas de `patch` (cada perfil alterado como um bloco
+     * inteiro) e devolve as configurações resultantes.
+     */
     set(patch: unknown): Settings {
-      const valid = sanitizeSettings(patch)
+      const { profiles: patchProfiles, ...rest } = sanitizeSettings(patch)
+      const merged = mergeSettings(this.get(), patch)
       db.transaction(() => {
-        for (const [key, value] of Object.entries(valid)) {
+        for (const [key, value] of Object.entries(rest)) {
           upsert.run({ key, value: JSON.stringify(value) })
         }
+        for (const profile of PROFILES) {
+          if (!patchProfiles?.[profile]) continue
+          upsert.run({
+            key: PROFILE_KEY_PREFIX + profile,
+            value: JSON.stringify(merged.profiles[profile]),
+          })
+        }
       })()
-      return this.get()
+      return merged
     },
   }
 }

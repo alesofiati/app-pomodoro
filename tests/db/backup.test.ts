@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { afterEach, describe, expect, it } from 'vitest'
 import { openDatabase } from '../../src/main/db/connection'
+import { MIGRATIONS } from '../../src/main/db/migrations'
 import { backupDatabase, backupFileName } from '../../src/main/db/backup'
 
 const dirs: string[] = []
@@ -24,7 +25,7 @@ describe('backup', () => {
 
     const copy = new Database(target, { readonly: true })
     expect(copy.prepare('SELECT value FROM settings').pluck().get()).toBe('30')
-    expect(copy.pragma('user_version', { simple: true })).toBe(1)
+    expect(copy.pragma('user_version', { simple: true })).toBe(MIGRATIONS.length)
     copy.close()
   })
 

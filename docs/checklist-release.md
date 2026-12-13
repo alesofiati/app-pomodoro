@@ -34,7 +34,7 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 | Fundo transparente fora da pílula (sem retângulo preto)                                       |        |                |            |      |         |
 | Fica por cima de outras janelas, inclusive em tela cheia no Windows                           |        |                |            |      |         |
 | Arrastar pela alça funciona                                                                   |        |                |            |      |         |
-| Volta à mesma posição depois de reiniciar o app (não vale no Wayland)                         |        | n/a            |            |      |         |
+| Volta à mesma posição depois de reiniciar o app (no Wayland, pelo XWayland)                   |        |                |            |      |         |
 | Controles sempre à mostra; passar o mouse não muda o tamanho nem some o ponteiro              |        |                |            |      |         |
 | Estados: pausado (tracejado, cinza) e último minuto (borda acesa)                             |        |                |            |      |         |
 | "Abrir janela completa" e fechar o badge trazem a janela principal                            |        |                |            |      |         |
@@ -61,6 +61,6 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 
 ## Problemas conhecidos
 
-- No Wayland, o sistema escolhe a posição das janelas: o badge não volta ao lugar salvo.
+- No Wayland o app roda pelo XWayland (`--ozone-platform=x11`), senão o badge não arrasta. Sem XWayland, o sistema escolhe a posição das janelas e o badge não sai do lugar.
 - No GNOME sem a extensão AppIndicator, o ícone da bandeja não aparece. Como a janela some ao fechar, abra o app de novo para trazê-la de volta, ou desligue "Fechar para a bandeja".
 - Sem assinatura de código, o Windows mostra o aviso do SmartScreen na primeira instalação.

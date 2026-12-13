@@ -14,7 +14,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "electron-vite dev -- --ozone-platform=x11",
     "build": "electron-vite build",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",

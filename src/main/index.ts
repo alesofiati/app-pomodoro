@@ -26,6 +26,7 @@ import { TimerController } from './timer'
 import { TrayController } from './tray'
 import type { TrayAction } from './tray-menu'
 import { WindowManager } from './window-manager'
+import { x11Relaunch } from './linux-display'
 
 let db: Database.Database | null = null
 let timer: TimerController | null = null
@@ -42,7 +43,13 @@ if (process.platform === 'linux') app.commandLine.appendSwitch('enable-transpare
 // Precisa vir antes de qualquer notificação no Windows.
 app.setAppUserModelId(APP_ID)
 
-if (!app.requestSingleInstanceLock()) {
+// Ubuntu com Wayland: reabre pelo XWayland para o badge arrastar (linux-display.ts).
+const relaunch = x11Relaunch(process.platform, process.env, process.argv)
+
+if (relaunch) {
+  app.relaunch(relaunch)
+  app.exit(0)
+} else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   // Segunda abertura traz a janela completa (também salva quem ficou sem bandeja).

@@ -65,6 +65,9 @@ linux:
     - AppImage
   category: Utility
   executableName: pomodoro
+  # Pelo XWayland no Ubuntu com Wayland: lá o badge não arrasta (ver linux-display.ts).
+  executableArgs:
+    - --ozone-platform=x11
   synopsis: Timer Pomodoro com modo badge flutuante
   artifactName: ${productName}-${version}-${arch}.${ext}
 

@@ -10,8 +10,19 @@
 }
 
 /* Cartão do dia */
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filters {
+  margin-top: 14px;
+}
+
 .todayCard {
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 18px;
   display: flex;
   align-items: flex-end;

@@ -31,6 +31,9 @@
   --color-stepper: #262830;
   --color-text-muted: #c9ccd4;
 
+  /* Menu suspenso (escolha do perfil) */
+  --shadow-menu: 0 12px 32px rgb(0 0 0 / 32%);
+
   /* Dica ao passar o mouse */
   --color-tooltip: #2c2e37;
   --color-tooltip-text: #ffffff;
@@ -77,6 +80,7 @@
   --color-control-active: #ffffff;
   --color-control-active-text: #16171c;
   --shadow-control-active: 0 1px 3px rgb(22 23 28 / 12%);
+  --shadow-menu: 0 12px 32px rgb(22 23 28 / 14%);
   --color-round-button: #ffffff;
   --color-ring-track: #e6e7eb;
   --color-dot-off: #d5d7dd;

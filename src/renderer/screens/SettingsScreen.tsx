@@ -1,13 +1,22 @@
-import { SETTINGS_LIMITS, THEMES } from '@shared/constants'
+import { useState } from 'react'
+import {
+  PROFILE_DEFAULTS,
+  PROFILES,
+  SETTINGS_LIMITS,
+  THEMES,
+  type Profile,
+  type ProfileTimers,
+} from '@shared/constants'
 import { t } from '@shared/i18n/pt-BR'
 import type { Settings } from '@shared/settings'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Stepper } from '../components/Stepper'
+import { Tabs, tabId, tabPanelId } from '../components/Tabs'
 import { Toggle } from '../components/Toggle'
 import { useSettings } from '../hooks/useSettings'
 import styles from './SubScreen.module.css'
 
-type NumberKey = keyof typeof SETTINGS_LIMITS
+type NumberKey = keyof ProfileTimers
 type BooleanKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
 
 const TIMES: { key: NumberKey; format: (n: number) => string }[] = [
@@ -26,8 +35,23 @@ const TOGGLES: BooleanKey[] = [
   'closeToTray',
 ]
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+const TABS_ID = 'settings-profile'
+
+interface SettingsScreenProps {
+  /** Perfil do timer agora: a aba que abre selecionada. */
+  activeProfile: Profile
+  onBack: () => void
+}
+
+export function SettingsScreen({ activeProfile, onBack }: SettingsScreenProps) {
   const [settings, update] = useSettings()
+  const [tab, setTab] = useState<Profile>(activeProfile)
+  const timers = settings?.profiles[tab]
+  const isDefault =
+    timers !== undefined &&
+    (Object.keys(PROFILE_DEFAULTS[tab]) as NumberKey[]).every(
+      (k) => timers[k] === PROFILE_DEFAULTS[tab][k],
+    )
 
   return (
     <main className={styles.screen}>
@@ -50,18 +74,44 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </div>
 
           <h2 className={`${styles.section} ${styles.sectionSpaced}`}>{t.settings.timesSection}</h2>
-          <div className={styles.group}>
-            {TIMES.map(({ key, format }) => (
-              <Stepper
-                key={key}
-                label={t.settings[key]}
-                value={settings[key]}
-                min={SETTINGS_LIMITS[key].min}
-                max={SETTINGS_LIMITS[key].max}
-                format={format}
-                onChange={(value) => update({ [key]: value })}
-              />
-            ))}
+          <Tabs
+            label={t.settings.profileTabs}
+            options={PROFILES.map((p) => ({ value: p, label: t.profiles[p] }))}
+            value={tab}
+            onChange={setTab}
+            idPrefix={TABS_ID}
+            className={`${styles.segmented} ${styles.segmentedTwo}`}
+            tabClassName={styles.segment}
+          />
+          <div
+            id={tabPanelId(TABS_ID)}
+            className={styles.group}
+            role="tabpanel"
+            aria-labelledby={tabId(TABS_ID, tab)}
+          >
+            {timers &&
+              TIMES.map(({ key, format }) => (
+                <Stepper
+                  key={key}
+                  label={t.settings[key]}
+                  value={timers[key]}
+                  min={SETTINGS_LIMITS[key].min}
+                  max={SETTINGS_LIMITS[key].max}
+                  format={format}
+                  onChange={(value) => update({ profiles: { [tab]: { [key]: value } } })}
+                />
+              ))}
+          </div>
+          <div className={styles.restoreRow}>
+            <span className={styles.hint} role="status">
+              {isDefault ? t.settings.defaultValues : t.settings.changedValues}
+            </span>
+            <button
+              className={styles.linkButton}
+              onClick={() => update({ profiles: { [tab]: PROFILE_DEFAULTS[tab] } })}
+            >
+              {t.settings.restoreDefaults}
+            </button>
           </div>
 
           <h2 className={`${styles.section} ${styles.sectionSpaced}`}>

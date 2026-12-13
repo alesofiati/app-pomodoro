@@ -31,3 +31,20 @@ export const SETTINGS_LIMITS = {
   longBreakMin: { min: 1, max: 60 },
   longBreakEvery: { min: 2, max: 8 },
 } as const
+
+/** Perfis de uso. Cada um tem seus tempos; o resto das configurações é único. */
+export const PROFILES = ['study', 'work'] as const
+export type Profile = (typeof PROFILES)[number]
+
+export interface ProfileTimers {
+  focusMin: number
+  shortBreakMin: number
+  longBreakMin: number
+  longBreakEvery: number
+}
+
+/** Padrões de cada perfil; "Restaurar padrão" volta a eles. */
+export const PROFILE_DEFAULTS: Readonly<Record<Profile, Readonly<ProfileTimers>>> = {
+  study: { focusMin: 25, shortBreakMin: 5, longBreakMin: 15, longBreakEvery: 4 },
+  work: { focusMin: 50, shortBreakMin: 10, longBreakMin: 20, longBreakEvery: 3 },
+}

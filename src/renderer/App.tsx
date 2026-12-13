@@ -27,7 +27,7 @@ function MainApp() {
 
   // A primeira resposta do principal chega em milissegundos; até lá, só o fundo.
   if (!state) return null
-  if (screen === 'settings') return <SettingsScreen onBack={back} />
+  if (screen === 'settings') return <SettingsScreen activeProfile={state.profile} onBack={back} />
   if (screen === 'stats') return <StatsScreen onBack={back} />
   return <TimerScreen state={state} onNavigate={setScreen} />
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Settings } from '@shared/settings'
+import { mergeSettings, type Settings, type SettingsPatch } from '@shared/settings'
 
 /** Configurações do principal. Cada mudança é gravada na hora. */
-export function useSettings(): [Settings | null, (patch: Partial<Settings>) => void] {
+export function useSettings(): [Settings | null, (patch: SettingsPatch) => void] {
   const [settings, setSettings] = useState<Settings | null>(null)
 
   useEffect(() => {
@@ -13,9 +13,9 @@ export function useSettings(): [Settings | null, (patch: Partial<Settings>) => v
     }
   }, [])
 
-  const update = useCallback((patch: Partial<Settings>) => {
+  const update = useCallback((patch: SettingsPatch) => {
     // Mostra já; o principal valida e devolve o valor final.
-    setSettings((current) => (current ? { ...current, ...patch } : current))
+    setSettings((current) => (current ? mergeSettings(current, patch) : current))
     void window.pomodoro.settings.set(patch).then(setSettings)
   }, [])
 

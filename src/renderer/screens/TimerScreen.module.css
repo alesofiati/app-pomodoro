@@ -27,13 +27,6 @@
   transition: background 0.3s;
 }
 
-.brandName {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: 0.2px;
-}
-
 .actions {
   display: flex;
   gap: 2px;

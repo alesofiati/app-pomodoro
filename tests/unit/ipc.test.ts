@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { parseBadgeDrag, parseTimerCommand } from '@shared/ipc'
+import {
+  parseBadgeDrag,
+  parseSettingsPatch,
+  parseStatsFilter,
+  parseTimerCommand,
+} from '@shared/ipc'
 
 describe('parseTimerCommand', () => {
   it('aceita os comandos conhecidos', () => {
@@ -10,6 +15,16 @@ describe('parseTimerCommand', () => {
       type: 'setMode',
       mode: 'long',
     })
+  })
+
+  it('aceita setProfile só com perfil conhecido', () => {
+    expect(parseTimerCommand({ type: 'setProfile', profile: 'work' })).toEqual({
+      type: 'setProfile',
+      profile: 'work',
+    })
+    expect(parseTimerCommand({ type: 'setProfile', profile: 'x' })).toBeNull()
+    expect(parseTimerCommand({ type: 'setProfile' })).toBeNull()
+    expect(parseTimerCommand({ type: 'setProfile', profile: 1 })).toBeNull()
   })
 
   it('recusa o resto', () => {
@@ -27,5 +42,34 @@ describe('parseBadgeDrag', () => {
     expect(parseBadgeDrag({ phase: 'end' })).toEqual({ phase: 'end' })
     expect(parseBadgeDrag({ phase: 'fly' })).toBeNull()
     expect(parseBadgeDrag(null)).toBeNull()
+  })
+})
+
+describe('parseStatsFilter', () => {
+  it('aceita Todos e os perfis; o resto vira Todos', () => {
+    expect(parseStatsFilter('work')).toBe('work')
+    expect(parseStatsFilter('study')).toBe('study')
+    expect(parseStatsFilter('all')).toBe('all')
+    expect(parseStatsFilter('x')).toBe('all')
+    expect(parseStatsFilter(undefined)).toBe('all')
+    expect(parseStatsFilter({})).toBe('all')
+  })
+})
+
+describe('parseSettingsPatch', () => {
+  // Revisão: a ponte podia gravar lastProfile, que é do timer (perfil escolhido no ciclo).
+  it('valida o patch e descarta lastProfile vindo das telas', () => {
+    expect(
+      parseSettingsPatch({
+        lastProfile: 'work',
+        sound: false,
+        profiles: { work: { focusMin: 45 }, hack: {} },
+      }),
+    ).toEqual({ sound: false, profiles: { work: { focusMin: 45 } } })
+  })
+
+  it('não quebra com lixo', () => {
+    expect(parseSettingsPatch(null)).toEqual({})
+    expect(parseSettingsPatch('x')).toEqual({})
   })
 })

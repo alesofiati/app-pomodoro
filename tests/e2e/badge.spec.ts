@@ -132,7 +132,7 @@ test('com "virar badge ao iniciar" desligado, iniciar não abre o badge', async 
 
 test('último minuto acende a borda e mostra "Quase lá"', async () => {
   const data = tempUserData()
-  await seedSettings(data.dir, { focusMin: 1 })
+  await seedSettings(data.dir, { 'profile.study': { focusMin: 1 } })
   const { app, win } = await launchApp(data.dir)
   try {
     await win.getByRole('button', btn('Iniciar')).click()

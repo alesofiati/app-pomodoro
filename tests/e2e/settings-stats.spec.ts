@@ -108,7 +108,7 @@ test('limites: foco não passa de 90 nem fica abaixo de 1', async () => {
   const first = await launchApp(data.dir)
   await first.app.close()
   const db = new Database(join(data.dir, 'pomodoro.db'))
-  db.prepare(`INSERT INTO settings (key, value) VALUES ('focusMin', '90')`).run()
+  db.prepare(`INSERT INTO settings (key, value) VALUES ('profile.study', '{"focusMin":90}')`).run()
   db.close()
 
   const { app, win } = await launchApp(data.dir)
@@ -116,8 +116,10 @@ test('limites: foco não passa de 90 nem fica abaixo de 1', async () => {
     await win.getByRole('button', btn('Configurações')).click()
     await expect(win.getByRole('button', btn('Aumentar foco'))).toBeDisabled()
     // Mesmo pela ponte, o principal recusa valores fora do limite.
-    const saved = await win.evaluate(() => window.pomodoro!.settings.set({ focusMin: 500 }))
-    expect(saved.focusMin).toBe(90)
+    const saved = await win.evaluate(() =>
+      window.pomodoro!.settings.set({ profiles: { study: { focusMin: 500 } } }),
+    )
+    expect(saved.profiles.study.focusMin).toBe(90)
   } finally {
     await app.close()
     data.cleanup()

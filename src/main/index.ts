@@ -7,6 +7,8 @@ import { localDate } from '@shared/format'
 import {
   IpcChannel,
   parseBadgeDrag,
+  parseSettingsPatch,
+  parseStatsFilter,
   parseTimerCommand,
   type AppInfo,
   type ActiveTheme,
@@ -82,6 +84,16 @@ function start(): void {
 
   timer = new TimerController({
     settings: () => settings,
+    initialProfile: settings.lastProfile,
+    // Lembra o perfil já na escolha, para a sugestão valer mesmo se o app fechar.
+    onProfileChanged: (lastProfile) => {
+      try {
+        settings = settingsRepo.set({ lastProfile })
+      } catch (err) {
+        // Só a sugestão do próximo ciclo se perde; o timer segue com o perfil escolhido.
+        console.error('Não foi possível lembrar o último perfil', err)
+      }
+    },
     onChange: (snapshot) => {
       broadcast(IpcChannel.TimerState, snapshot)
       tray?.update(snapshot)
@@ -122,13 +134,13 @@ function start(): void {
   ipcMain.handle(IpcChannel.ThemeGet, (): ActiveTheme => activeTheme())
   // Muda com a configuração (themeSource) ou com o sistema, no tema "Sistema".
   nativeTheme.on('updated', () => broadcast(IpcChannel.ThemeState, activeTheme()))
-  ipcMain.handle(IpcChannel.StatsGet, (): StatsSummary => {
-    return buildStats(sessionsRepo, localDate(Date.now()))
+  ipcMain.handle(IpcChannel.StatsGet, (_event, filter: unknown): StatsSummary => {
+    return buildStats(sessionsRepo, localDate(Date.now()), parseStatsFilter(filter))
   })
   ipcMain.handle(IpcChannel.SettingsGet, (): Settings => settings)
   ipcMain.handle(IpcChannel.SettingsSet, (_event, patch: unknown): Settings => {
-    // settingsRepo.set valida tipos e limites e ignora o resto.
-    settings = settingsRepo.set(patch)
+    // Valida tipos e limites e ignora o resto (inclusive lastProfile, que é do timer).
+    settings = settingsRepo.set(parseSettingsPatch(patch))
     timer?.settingsChanged()
     windows?.applySettings(settings)
     // 'updated' nem sempre dispara ao trocar themeSource: avisa daqui também.

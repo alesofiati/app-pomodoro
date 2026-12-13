@@ -6,6 +6,8 @@ import { appIconScene, rasterize, trayIconScene } from '../../src/main/logo'
 import { trayColor, trayMenu, trayTooltip } from '../../src/main/tray-menu'
 
 const snap = (o: Partial<TimerSnapshot> = {}): TimerSnapshot => ({
+  profile: 'study',
+  canPickProfile: false,
   mode: 'focus',
   status: 'running',
   remainingSec: 1122,

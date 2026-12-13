@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TimerController } from '../../src/main/timer'
+import { PROFILE_DEFAULTS } from '@shared/constants'
 import type { TimerSettings, TimerSnapshot } from '@shared/timer'
 
 const settings: TimerSettings = {
-  focusMin: 25,
-  shortBreakMin: 5,
-  longBreakMin: 15,
-  longBreakEvery: 4,
+  profiles: { study: { ...PROFILE_DEFAULTS.study }, work: { ...PROFILE_DEFAULTS.work } },
   autoStartBreaks: false,
   autoStartFocus: false,
 }
@@ -14,12 +12,15 @@ const settings: TimerSettings = {
 function setup() {
   const changes: TimerSnapshot[] = []
   const ended = vi.fn()
+  const profileChanged = vi.fn()
   const timer = new TimerController({
     settings: () => settings,
+    initialProfile: 'study',
     onChange: (s) => changes.push(s),
     onStageEnded: ended,
+    onProfileChanged: profileChanged,
   })
-  return { timer, changes, ended }
+  return { timer, changes, ended, profileChanged }
 }
 
 beforeEach(() => {
@@ -83,11 +84,56 @@ describe('TimerController.settingsChanged', () => {
     const changes: TimerSnapshot[] = []
     const timer = new TimerController({
       settings: () => current,
+      initialProfile: 'study',
       onChange: (s) => changes.push(s),
       onStageEnded: () => undefined,
+      onProfileChanged: () => undefined,
     })
-    current = { ...settings, focusMin: 50 }
+    current = {
+      ...settings,
+      profiles: { ...settings.profiles, study: { ...settings.profiles.study, focusMin: 50 } },
+    }
     timer.settingsChanged()
     expect(changes.at(-1)).toMatchObject({ remainingSec: 3000, totalSec: 3000 })
+  })
+})
+
+describe('TimerController e perfil', () => {
+  it('começa no perfil inicial', () => {
+    expect(setup().timer.snapshot()).toMatchObject({ profile: 'study', totalSec: 1500 })
+  })
+
+  it('avisa uma vez quando a troca de perfil é aceita', () => {
+    const { timer, profileChanged } = setup()
+    timer.command({ type: 'setProfile', profile: 'work' })
+    expect(profileChanged).toHaveBeenCalledTimes(1)
+    expect(profileChanged).toHaveBeenCalledWith('work')
+    expect(timer.snapshot()).toMatchObject({ profile: 'work', totalSec: 3000 })
+  })
+
+  it('não avisa quando a troca é ignorada ou é para o mesmo perfil', () => {
+    const { timer, profileChanged } = setup()
+    timer.command({ type: 'setProfile', profile: 'study' })
+    timer.command({ type: 'start' })
+    timer.command({ type: 'setProfile', profile: 'work' })
+    expect(profileChanged).not.toHaveBeenCalled()
+    timer.dispose()
+  })
+})
+
+// Revisão: gravar o último perfil acontecia antes de avisar as telas; se a
+// gravação falhasse, o estado novo nunca chegava a elas.
+describe('TimerController: aviso de perfil depois do estado', () => {
+  it('as telas recebem o perfil novo antes de onProfileChanged', () => {
+    const calls: string[] = []
+    const timer = new TimerController({
+      settings: () => settings,
+      initialProfile: 'study',
+      onChange: (s) => calls.push(`state:${s.profile}`),
+      onStageEnded: () => undefined,
+      onProfileChanged: (p) => calls.push(`profile:${p}`),
+    })
+    timer.command({ type: 'setProfile', profile: 'work' })
+    expect(calls).toEqual(['state:work', 'profile:work'])
   })
 })

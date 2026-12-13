@@ -25,7 +25,7 @@ describe('formatação', () => {
 
 describe('toSnapshot', () => {
   it('arredonda o restante para cima', () => {
-    const s = { ...initialState(DEFAULT_SETTINGS), remainingMs: 200 }
+    const s = { ...initialState(DEFAULT_SETTINGS, 'study'), remainingMs: 200 }
     expect(toSnapshot(s, DEFAULT_SETTINGS)).toMatchObject({ remainingSec: 1, totalSec: 1500 })
   })
 })

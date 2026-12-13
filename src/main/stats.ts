@@ -13,6 +13,7 @@ export function buildStats(
   const counts = sessions.perDay(dates[0] ?? today, dates[6] ?? today, profile)
   const days = dates.map((date) => ({ date, pomodoros: counts.get(date) ?? 0 }))
   return {
+    filter,
     today: sessions.day(today, profile),
     streakDays: computeStreak(sessions.activeDays(today, profile), today),
     week: {

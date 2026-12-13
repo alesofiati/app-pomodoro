@@ -14,16 +14,38 @@ interface ProfileMenuProps {
   onEditTimes: () => void
 }
 
-/**
- * Perfil do ciclo no cabeçalho do timer (canvas "Timer"). Quem decide a troca é o principal.
- * Quem usa passa `key={canPick}`: quando o ciclo começa (Espaço, bandeja, badge), o menu
- * fecha, e não reabre sozinho quando a escolha voltar.
- */
+/** Perfil do ciclo no cabeçalho do timer (canvas "Timer"). Quem decide a troca é o principal. */
 export function ProfileMenu({ profile, canPick, timers, onPick, onEditTimes }: ProfileMenuProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const isOpen = open && canPick
+  /** O foco do teclado estava aqui dentro (menu, botão ou cadeado). */
+  const focusInside = useRef(false)
+
+  // Quando o ciclo começa ou a escolha volta, o menu fecha e não reabre sozinho.
+  const [lastCanPick, setLastCanPick] = useState(canPick)
+  if (lastCanPick !== canPick) {
+    setLastCanPick(canPick)
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      focusInside.current = root.current?.contains(e.target as Node) ?? false
+    }
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [])
+
+  // O ciclo começou por fora (Espaço, bandeja, badge) com o foco aqui: o elemento
+  // focado sumiu; o foco vai para o que ficou no lugar, em vez de cair no vazio.
+  useEffect(() => {
+    const lost = !document.activeElement || document.activeElement === document.body
+    if (focusInside.current && lost) {
+      root.current?.querySelector<HTMLElement>('button, [tabindex="0"]')?.focus()
+    }
+  }, [canPick])
 
   useEffect(() => {
     if (!isOpen) return
@@ -40,17 +62,19 @@ export function ProfileMenu({ profile, canPick, timers, onPick, onEditTimes }: P
 
   if (!canPick) {
     return (
-      <span
-        className={styles.locked}
-        tabIndex={0}
-        data-tip={t.profileMenu.locked}
-        data-tip-align="start"
-      >
-        <span>{label}</span>
-        <span className={styles.muted} role="img" aria-label={t.profileMenu.lockedIcon}>
-          <LockIcon />
+      <div className={styles.root} ref={root}>
+        <span
+          className={styles.locked}
+          tabIndex={0}
+          data-tip={t.profileMenu.locked}
+          data-tip-align="start"
+        >
+          <span>{label}</span>
+          <span className={styles.muted} role="img" aria-label={t.profileMenu.lockedIcon}>
+            <LockIcon />
+          </span>
         </span>
-      </span>
+      </div>
     )
   }
 
@@ -97,6 +121,10 @@ export function ProfileMenu({ profile, canPick, timers, onPick, onEditTimes }: P
           role="menu"
           aria-label={t.profileMenu.menu}
           onKeyDown={onMenuKeyDown}
+          onBlur={(e) => {
+            // Tab para fora do menu (o foco foi para outro lugar da tela): fecha.
+            if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
+          }}
         >
           <span className={styles.title} aria-hidden="true">
             {t.profileMenu.title}

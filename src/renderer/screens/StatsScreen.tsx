@@ -4,11 +4,13 @@ import { formatFocusTime } from '@shared/format'
 import { t } from '@shared/i18n/pt-BR'
 import type { StatsFilter, StatsSummary } from '@shared/ipc'
 import { ScreenHeader } from '../components/ScreenHeader'
+import { Tabs, tabId, tabPanelId } from '../components/Tabs'
 import { useStats } from '../hooks/useStats'
 import sub from './SubScreen.module.css'
 import styles from './StatsScreen.module.css'
 
 const FILTERS: StatsFilter[] = ['all', ...PROFILES]
+const TABS_ID = 'stats-filter'
 
 export function StatsScreen({ onBack }: { onBack: () => void }) {
   // Só o estado da tela: abre em Todos, não fica salvo.
@@ -18,61 +20,63 @@ export function StatsScreen({ onBack }: { onBack: () => void }) {
   return (
     <main className={sub.screen}>
       <ScreenHeader title={t.stats.title} onBack={onBack} />
-      <div
+      <Tabs
+        label={t.stats.filterLabel}
+        options={FILTERS.map((f) => ({ value: f, label: t.stats.filters[f] }))}
+        value={filter}
+        onChange={setFilter}
+        idPrefix={TABS_ID}
         className={`${sub.segmented} ${styles.filters}`}
-        role="tablist"
-        aria-label={t.stats.filterLabel}
+        tabClassName={sub.segment}
+      />
+      <div
+        id={tabPanelId(TABS_ID)}
+        className={styles.panel}
+        role="tabpanel"
+        aria-labelledby={tabId(TABS_ID, filter)}
       >
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            role="tab"
-            aria-selected={filter === f}
-            className={sub.segment}
-            onClick={() => setFilter(f)}
-          >
-            {t.stats.filters[f]}
-          </button>
-        ))}
+        {stats && (
+          <>
+            <section className={`${styles.card} ${styles.todayCard}`}>
+              <div className={styles.todayMain}>
+                <span className={styles.eyebrow}>
+                  {/* Título dos números na tela, não do filtro recém-clicado. */}
+                  {stats.filter === 'all'
+                    ? t.stats.today
+                    : t.stats.todayOf(t.profiles[stats.filter])}
+                </span>
+                <span className={styles.todayCount} data-testid="stats-today">
+                  {stats.today.pomodoros}
+                </span>
+                <span className={styles.todayCaption}>
+                  {t.stats.completed(stats.today.pomodoros)}
+                </span>
+              </div>
+              <div className={styles.todayFocus}>
+                <span className={styles.focusTime}>{formatFocusTime(stats.today.focusSec)}</span>
+                <span className={styles.label}>{t.stats.ofFocus}</span>
+              </div>
+            </section>
+
+            <div className={styles.pair}>
+              <section className={`${styles.card} ${styles.small}`}>
+                <span className={styles.label}>{t.stats.streak}</span>
+                <span className={styles.smallValue} data-testid="stats-streak">
+                  {t.stats.days(stats.streakDays)}
+                </span>
+              </section>
+              <section className={`${styles.card} ${styles.small}`}>
+                <span className={styles.label}>{t.stats.thisWeek}</span>
+                <span className={styles.smallValue} data-testid="stats-week">
+                  {t.stats.pomodoros(stats.week.total)}
+                </span>
+              </section>
+            </div>
+
+            <WeekChart week={stats.week} />
+          </>
+        )}
       </div>
-      {stats && (
-        <>
-          <section className={`${styles.card} ${styles.todayCard}`}>
-            <div className={styles.todayMain}>
-              <span className={styles.eyebrow}>
-                {filter === 'all' ? t.stats.today : t.stats.todayOf(t.profiles[filter])}
-              </span>
-              <span className={styles.todayCount} data-testid="stats-today">
-                {stats.today.pomodoros}
-              </span>
-              <span className={styles.todayCaption}>
-                {t.stats.completed(stats.today.pomodoros)}
-              </span>
-            </div>
-            <div className={styles.todayFocus}>
-              <span className={styles.focusTime}>{formatFocusTime(stats.today.focusSec)}</span>
-              <span className={styles.label}>{t.stats.ofFocus}</span>
-            </div>
-          </section>
-
-          <div className={styles.pair}>
-            <section className={`${styles.card} ${styles.small}`}>
-              <span className={styles.label}>{t.stats.streak}</span>
-              <span className={styles.smallValue} data-testid="stats-streak">
-                {t.stats.days(stats.streakDays)}
-              </span>
-            </section>
-            <section className={`${styles.card} ${styles.small}`}>
-              <span className={styles.label}>{t.stats.thisWeek}</span>
-              <span className={styles.smallValue} data-testid="stats-week">
-                {t.stats.pomodoros(stats.week.total)}
-              </span>
-            </section>
-          </div>
-
-          <WeekChart week={stats.week} />
-        </>
-      )}
     </main>
   )
 }

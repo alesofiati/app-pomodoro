@@ -132,6 +132,8 @@ describe('buildStats com filtro de perfil', () => {
     const all = buildStats(repo, today, 'all')
     const study = buildStats(repo, today, 'study')
     const work = buildStats(repo, today, 'work')
+    // O resumo diz de que filtro são os números (o título da tela usa isso).
+    expect([all.filter, study.filter, work.filter]).toEqual(['all', 'study', 'work'])
     expect(work.today).toEqual({ pomodoros: 1, focusSec: 3000 })
     expect(work.week.total).toBe(2)
     expect(work.streakDays).toBe(2)

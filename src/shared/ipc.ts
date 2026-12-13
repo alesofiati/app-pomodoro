@@ -76,6 +76,8 @@ export function parseStatsFilter(input: unknown): StatsFilter {
 }
 
 export interface StatsSummary {
+  /** Filtro a que estes números pertencem (a tela pode ter trocado desde o pedido). */
+  filter: StatsFilter
   today: { pomodoros: number; focusSec: number }
   /** Dias seguidos com pelo menos um pomodoro concluído. */
   streakDays: number

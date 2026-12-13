@@ -113,3 +113,68 @@ test('estatísticas filtram por perfil e Todos é a soma', async () => {
     data.cleanup()
   }
 })
+
+test('menu de perfil: Tab para fora fecha; iniciar com o foco no menu mantém o foco no perfil', async () => {
+  const data = tempUserData()
+  await seedSettings(data.dir, { badgeOnFocusStart: false })
+  const { app, win } = await launchApp(data.dir)
+  try {
+    const trigger = win.getByRole('button', btn('Perfil do ciclo: Estudo'))
+    await trigger.click()
+    await expect(win.getByRole('menu')).toBeVisible()
+    await expect(win.getByRole('menuitemradio', { name: /^Estudo/ })).toBeFocused()
+    await win.keyboard.press('ArrowDown')
+    await win.keyboard.press('ArrowDown')
+    await expect(win.getByRole('menuitem', btn('Editar tempos dos perfis'))).toBeFocused()
+    await win.keyboard.press('Tab')
+    await expect(win.getByRole('menu')).toHaveCount(0)
+
+    // O ciclo começa por fora (bandeja, badge): o foco não cai no vazio.
+    await trigger.click()
+    await expect(win.getByRole('menuitemradio', { name: /^Estudo/ })).toBeFocused()
+    await win.evaluate(() => window.pomodoro!.timer.command({ type: 'start' }))
+    await expect(win.getByRole('menu')).toHaveCount(0)
+    const focusedIsLock = await win.evaluate(
+      () => document.activeElement?.getAttribute('data-tip') === 'Perfil fixo até o fim do ciclo',
+    )
+    expect(focusedIsLock).toBe(true)
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
+test('abas de perfil e de filtro: setas trocam a aba e cada aba aponta para o seu painel', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    const study = win.getByRole('tab', btn('Estudo'))
+    await expect(study).toHaveAttribute('tabindex', '0')
+    await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('tabindex', '-1')
+    const panelId = await study.getAttribute('aria-controls')
+    expect(panelId).toBeTruthy()
+    await expect(win.locator(`#${panelId}`)).toHaveAttribute('role', 'tabpanel')
+    await study.focus()
+    await win.keyboard.press('ArrowRight')
+    await expect(win.getByRole('tab', btn('Trabalho'))).toBeFocused()
+    await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('aria-selected', 'true')
+    await expect(win.getByLabel('Foco', { exact: true })).toHaveText('50 min')
+    await win.keyboard.press('Escape')
+
+    await win.getByRole('button', btn('Estatísticas')).click()
+    const all = win.getByRole('tab', btn('Todos'))
+    await all.focus()
+    await win.keyboard.press('End')
+    await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('aria-selected', 'true')
+    await win.keyboard.press('Home')
+    await expect(all).toHaveAttribute('aria-selected', 'true')
+    await win.keyboard.press('ArrowLeft')
+    await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('aria-selected', 'true')
+    const statsPanel = await all.getAttribute('aria-controls')
+    await expect(win.locator(`#${statsPanel}`)).toHaveAttribute('role', 'tabpanel')
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})

@@ -11,6 +11,7 @@ import { t } from '@shared/i18n/pt-BR'
 import type { Settings } from '@shared/settings'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Stepper } from '../components/Stepper'
+import { Tabs, tabId, tabPanelId } from '../components/Tabs'
 import { Toggle } from '../components/Toggle'
 import { useSettings } from '../hooks/useSettings'
 import styles from './SubScreen.module.css'
@@ -33,6 +34,8 @@ const TOGGLES: BooleanKey[] = [
   'alwaysOnTop',
   'closeToTray',
 ]
+
+const TABS_ID = 'settings-profile'
 
 interface SettingsScreenProps {
   /** Perfil do timer agora: a aba que abre selecionada. */
@@ -71,24 +74,21 @@ export function SettingsScreen({ activeProfile, onBack }: SettingsScreenProps) {
           </div>
 
           <h2 className={`${styles.section} ${styles.sectionSpaced}`}>{t.settings.timesSection}</h2>
-          <div
+          <Tabs
+            label={t.settings.profileTabs}
+            options={PROFILES.map((p) => ({ value: p, label: t.profiles[p] }))}
+            value={tab}
+            onChange={setTab}
+            idPrefix={TABS_ID}
             className={`${styles.segmented} ${styles.segmentedTwo}`}
-            role="tablist"
-            aria-label={t.settings.profileTabs}
+            tabClassName={styles.segment}
+          />
+          <div
+            id={tabPanelId(TABS_ID)}
+            className={styles.group}
+            role="tabpanel"
+            aria-labelledby={tabId(TABS_ID, tab)}
           >
-            {PROFILES.map((profile) => (
-              <button
-                key={profile}
-                role="tab"
-                aria-selected={tab === profile}
-                className={styles.segment}
-                onClick={() => setTab(profile)}
-              >
-                {t.profiles[profile]}
-              </button>
-            ))}
-          </div>
-          <div className={styles.group} role="tabpanel" aria-label={t.profiles[tab]}>
             {timers &&
               TIMES.map(({ key, format }) => (
                 <Stepper

@@ -2,7 +2,7 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-## [Não lançado]
+## [0.3.0] - 2026-12-13
 
 ### Adicionado
 
@@ -13,6 +13,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ### Alterado
 
 - As sessões e os tempos salvos antes desta versão passam a ser do perfil Estudo.
+
+### Corrigido
+
+- No Ubuntu com Wayland, o badge não arrastava. Agora o app roda pelo XWayland nesse caso, e o badge arrasta e volta à posição salva.
 
 ## [0.2.1] - 2026-12-10
 

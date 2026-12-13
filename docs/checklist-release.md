@@ -26,6 +26,17 @@ Para testar mais rápido, ponha o foco em 1 minuto nas configurações.
 | Suspender o computador durante um foco e voltar depois do fim: uma notificação só     |        |                |            |      |         |
 | Espaço, R e S funcionam com a janela em foco                                          |        |                |            |      |         |
 
+## Perfis
+
+| Item                                                                                   | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |
+| -------------------------------------------------------------------------------------- | ------ | -------------- | ---------- | ---- | ------- |
+| Atualizar da 0.2.1: tempos e histórico antigos aparecem no perfil Estudo               |        |                |            |      |         |
+| No começo do ciclo, o nome do perfil abre a escolha; Trabalho mostra 50:00             |        |                |            |      |         |
+| Depois de iniciar, o perfil mostra o cadeado e não troca até o fim do ciclo            |        |                |            |      |         |
+| Reabrir o app sugere o último perfil usado                                             |        |                |            |      |         |
+| Configurações: mudar Trabalho não muda Estudo; "Restaurar padrão" volta só a aba atual |        |                |            |      |         |
+| Estatísticas: Todos = Estudo + Trabalho em hoje, semana e gráfico                      |        |                |            |      |         |
+
 ## Modo badge
 
 | Item                                                                                          | Win 11 | Ubuntu Wayland | Ubuntu X11 | Mint | Kubuntu |

@@ -82,6 +82,12 @@ export const ptBR = {
   stats: {
     title: 'Estatísticas',
     today: 'Hoje',
+    todayOf: (profile: string) => `Hoje · ${profile}`,
+    filterLabel: 'Filtrar por perfil',
+    filters: { all: 'Todos', study: 'Estudo', work: 'Trabalho' } satisfies Record<
+      'all' | Profile,
+      string
+    >,
     completed: (n: number) => (n === 1 ? 'pomodoro concluído' : 'pomodoros concluídos'),
     ofFocus: 'de foco',
     streak: 'Sequência',

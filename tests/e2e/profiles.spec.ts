@@ -70,6 +70,28 @@ test('trocar o tempo de um perfil não mexe no outro', async () => {
   }
 })
 
+test('trocar de aba durante a edição salva no perfil que estava aberto', async () => {
+  const data = tempUserData()
+  const { app, win } = await launchApp(data.dir)
+  try {
+    await win.getByRole('button', btn('Configurações')).click()
+    await focusField(win).click()
+    await win.keyboard.type('40')
+    await win.getByRole('tab', btn('Trabalho')).click()
+    await expect(win.getByRole('tab', btn('Trabalho'))).toHaveAttribute('aria-selected', 'true')
+    await expect(focusField(win)).toHaveValue('50')
+    await expect(win.getByTestId('times-hint')).toHaveText('Valores padrão do perfil')
+
+    await win.getByRole('tab', btn('Estudo')).click()
+    await expect(focusField(win)).toHaveValue('40')
+    const saved = await win.evaluate(() => window.pomodoro!.settings.get())
+    expect(saved.profiles).toMatchObject({ study: { focusMin: 40 }, work: { focusMin: 50 } })
+  } finally {
+    await app.close()
+    data.cleanup()
+  }
+})
+
 test('estatísticas filtram por perfil e Todos é a soma', async () => {
   const data = tempUserData()
   const first = await launchApp(data.dir)

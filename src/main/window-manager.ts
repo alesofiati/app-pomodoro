@@ -206,6 +206,23 @@ export class WindowManager {
     if (event.phase === 'start') {
       const cursor = screen.getCursorScreenPoint()
       this.dragOrigin = { x: this.badgeX, y: this.badgeY, cursorX: cursor.x, cursorY: cursor.y }
+      // DIAGNÓSTICO TEMPORÁRIO (não vai para a main): POMODORO_DEBUG_DRAG=1
+      if (process.env['POMODORO_DEBUG_DRAG']) {
+        console.error(
+          JSON.stringify({
+            phase: 'start',
+            session: process.env['XDG_SESSION_TYPE'],
+            ozone: app.commandLine.getSwitchValue('ozone-platform'),
+            argv: process.argv.slice(1),
+            cursor,
+            origin: this.dragOrigin,
+            bounds: win.getBounds(),
+            displays: screen
+              .getAllDisplays()
+              .map((d) => ({ id: d.id, bounds: d.bounds, scale: d.scaleFactor })),
+          }),
+        )
+      }
       return
     }
     const origin = this.dragOrigin
@@ -215,6 +232,20 @@ export class WindowManager {
     const x = origin.x + cursor.x - origin.cursorX
     const y = origin.y + cursor.y - origin.cursorY
     win.setPosition(x, y)
+    // DIAGNÓSTICO TEMPORÁRIO (não vai para a main): POMODORO_DEBUG_DRAG=1
+    if (process.env['POMODORO_DEBUG_DRAG']) {
+      const d = screen.getDisplayNearestPoint(cursor)
+      console.error(
+        JSON.stringify({
+          phase: event.phase,
+          cursor,
+          origin,
+          set: { x, y },
+          bounds: win.getBounds(),
+          display: { id: d.id, bounds: d.bounds, scale: d.scaleFactor },
+        }),
+      )
+    }
     if (event.phase === 'move') return
     this.dragOrigin = null
     // Usa a posição calculada: no X11, getBounds logo depois de setPosition ainda é a antiga.
